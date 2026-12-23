@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.kontifreefair_code.twa",
+        "sha256_cert_fingerprints": ["75:5C:E6:5C:FD:8E:0F:71:73:7A:19:A1:DD:E3:5D:3F:34:CE:1E:E5:59:5A:F2:76:55:40:B9:C6:E5:71:E4:0A"]
+      }
+    }]
