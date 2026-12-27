@@ -1,5 +1,0 @@
-/* Hollow Runner — ملف الترجمة (المرحلة 6): العربية أصلية، والإنجليزية تُطبَّق على واجهة القوائم */
-var HR_LANG={
-ar:{dir:'rtl',name:'العربية'},
-en:{dir:'ltr',name:'English',map:{
-'متابعة':'Continue','لعبة جديدة':'New Game','خانات الحفظ':'Save Slots','الإعدادات':'Settings','السجلات':'Codex','الإحصائيات':'Stats','الإنجازات':'Achievements','التحديات':'Challenges','حفظ':'Save','إيقاف مؤقت':'Paused','القائمة الرئيسية':'Main Menu','العودة':'Back','إغلاق':'Close','ابدأ هنا':'Start Here','تحميل':'Load','خروج':'Quit','نعم':'Yes','لا':'No','تأكيد':'Confirm','إلغاء':'Cancel','المملكة المجوّفة':'The Hollow Kingdom','المهارات':'Skills','الخريطة':'Map','المخزون':'Inventory','المتجر':'Shop','شراء':'Buy','بيع':'Sell','تجهيز':'Equip','مجهّز':'Equipped','مستوى':'Level','عملة':'Coins','خبرة':'XP','قلب':'Heart','هجوم':'Attack','دفاع':'Defense','حركة':'Movement','صعوبة':'Difficulty','الصوت':'Sound','الموسيقى':'Music','اللغة':'Language','العباءة':'Cloak','وضع التصوير':'Photo Mode','الأعماق':'The Depths','مسار اليوم':'Daily Path','ابدأ':'Start','النتيجة':'Result','شارك':'Share','نسخ':'Copy'}}};
