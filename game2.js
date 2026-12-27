@@ -728,8 +728,7 @@ function genRegion(i,links){
  if(U_){S_(0,0,2250,40);S_(2550,0,2250,40)}else S_(0,0,4800,40);
  if(D_){S_(0,1340,2250,60);S_(2550,1340,2250,60)}else S_(0,1340,4800,60);
  /* الجدران الجانبية وأبواب الممرات */
- /* الجدران الجانبية وبوابات الممرات أُزيلت بطلب اللاعب: العبور الجانبي مشياً. يبقى فقط حدّ خارجي غير مرئي يمنع الخروج من العالم */
- [[0,L_],[4770,R_]].forEach(function(w){var wx=w[0];if((wx==0&&RPOS[i][0]==0)||(wx==4770&&RPOS[i][0]==2))S_(wx,40,30,1300,'solid',{invis:1})});
+ [[0,L_],[4770,R_]].forEach(function(w){var wx=w[0],ln=w[1];if(ln){S_(wx,40,30,660);S_(wx,960,30,380);if(ln.g){S_(wx,700,30,200,'gate',{req:ln.g,link:ln.id});W_.doors.push({x:ox+wx+15,y:oy+800,req:ln.g,to:ln.a==i?ln.b:ln.a,reg:i})}}else S_(wx,40,30,1300)});
  /* الأرضية الرئيسية بفجوات */
  var pits=[],px=2620+r()*80;while(px<3300){var pw=64+r()*40+i*3;pits.push([px,pw]);px+=pw+230+r()*120}
  px=4480+r()*40;pits.push([px,70+i*4]);
@@ -770,10 +769,10 @@ function genRegion(i,links){
  for(x=1150;x<1900;x+=75)W_.coins.push({id:i+'_cv'+x,x:ox+x,y:oy+1300,reg:i});
  /* قاعة الزعيم العليا */
  [[3420,805,120],[3540,710,110],[3420,610,110]].forEach(function(s){S_(s[0],s[1],s[2],14,'oneway',{stair:1})});
- S_(3700,500,750,40,'solid',{arena:1});S_(4420,180,30,320);
+ S_(3700,500,750,40,'solid',{arena:1});
  S_(3820,390,130,16,'oneway');S_(4170,390,130,16,'oneway');
  var ar={boss:i,reg:i,x:ox+3700,G:oy+500,w:720,active:false,trig:ox+3800};W_.arenas.push(ar);
- S_(3670,180,30,320,'door',{arena:ar});
+ S_(3670,180,30,320,'door',{arena:ar});S_(4420,180,30,320,'door',{arena:ar});
  W_.statues.push({x:ox+3340,y:oy+900,boss:i,reg:i});
  /* شظية الذاكرة */
  S_(2000,720,92,14,'oneway');W_.shards.push({x:ox+2046,y:oy+688,reg:i});
@@ -2213,7 +2212,7 @@ function genFrame(i,links){var ox=rox(i),oy=roy(i),K={i:i,ox:ox,oy:oy,n:0};
  var S=K.S,Lk=linkOf(i,'L',links),R=linkOf(i,'R',links),U=linkOf(i,'U',links),D=linkOf(i,'D',links);
  if(U){S(0,0,2250,40);S(2550,0,2250,40)}else S(0,0,4800,40);
  if(D){S(0,1340,2250,60);S(2550,1340,2250,60)}else S(0,1340,4800,60);
- [[0,Lk],[4770,R]].forEach(function(w){var x=w[0];if((x==0&&RPOS[i][0]==0)||(x==4770&&RPOS[i][0]==2))S(x,40,30,1300,'solid',{invis:1})});
+ [[0,Lk],[4770,R]].forEach(function(w){var x=w[0],l=w[1];if(l){S(x,40,30,660);S(x,960,30,380);if(l.g){S(x,700,30,200,'gate',{req:l.g,link:l.id});W_.doors.push({x:ox+x+15,y:oy+800,req:l.g,to:l.a==i?l.b:l.a,reg:i})}}else S(x,40,30,1300)});
  if(D){if(D.g=='ab:pound'){/* أرضية متشققة تُحطَّم بالضربة الأرضية — بلا بوابة سفلية مستحيلة الفتح */}else{S(2250,900,300,14,'oneway',{lid:1});if(D.g)S(2250,1340,300,60,'gate',{req:D.g,link:D.id})}if(D.g)W_.doors.push({x:ox+2400,y:oy+880,req:D.g,to:D.a==i?D.b:D.a,reg:i,down:1})}
  if(U&&U.g)W_.doors.push({x:ox+2400,y:oy+880,req:U.g,to:U.a==i?U.b:U.a,reg:i,up:1});
  return K}
@@ -2300,8 +2299,8 @@ function gen8(K){var S=K.S,ox=K.ox,oy=K.oy;
  isle(2340,650,120,24);isle(2180,520,110,24);isle(2500,500,110,24);W_.shards.push({x:ox+2400,y:oy+420,reg:8});
  /* الصعود الغربي إلى العرش */
  isle(1890,900,130);crumb(1750,870);isle(1560,810,140);isle(1740,670,110,30);isle(1540,560,120,30);
- S(1340,520,170,50);S(270,120,1240,40);S(270,160,30,360);S(270,520,1070,60,'solid',{arena:1});S(1346,160,24,360,'gate',{req:'names3',names:1});
- var a=mkArena(K,300,1000,520,{trig:310,ymin:200,flip:1,sx:1440,sy:520});S(1300,160,30,360,'door',{arena:a});
+ S(1340,520,170,50);S(270,120,1240,40);S(270,520,1070,60,'solid',{arena:1});S(1346,160,24,360,'gate',{req:'names3',names:1});
+ var a=mkArena(K,300,1000,520,{trig:310,ymin:200,flip:1,sx:1440,sy:520});S(1300,160,30,360,'door',{arena:a});S(270,160,30,360,'door',{arena:a});
  S(440,395,130,14,'oneway',{arena:1});S(1030,395,130,14,'oneway',{arena:1});
  W_.statues.push({x:ox+1420,y:oy+520,boss:8,reg:8});
  /* تحت العرش */
@@ -3121,7 +3120,6 @@ Bus.on('kill',function(e){if(SV&&e.t)SV.stats['k_'+e.t]=(SV.stats['k_'+e.t]||0)+
 /* ---------- أ) تصميم يدوي للمناطق 0-5 بنفس أنظمة المناطق 6-8 ---------- */
 var prevGen=genRegion;
 function regCommon(K,i,Dl){var S=K.S,ox=K.ox,oy=K.oy;
- S(-30,900,60,60);S(4770,900,60,60);/* مدّ الأرضية فوق فجوة الحدود بعد إزالة الجدران الجانبية */
  S(30,900,970,60);S(1000,900,120,30,'break',{id:'cave'+i,secret:'cave'+i});
  if(Dl){S(1120,900,1130,60);if(Dl.g=='ab:pound')S(2250,900,300,30,'break',{id:'shaft'+i});S(2550,900,2220,60)}
  else S(1120,900,3650,60);
@@ -3134,7 +3132,7 @@ function regCommon(K,i,Dl){var S=K.S,ox=K.ox,oy=K.oy;
  S(1420,470,18,300,'solid',{climb:1});S(1350,455,170,12,'oneway');K.C(1490,455,'k',{hint:'claw'});
  S(3190,520,220,14);S(3190,400,220,14);S(3396,414,14,106);S(3190,414,14,106,'barrier');K.C(3340,520,'a',{hint:'soul'});K.C(3300,400,'j');
  S(2000,720,92,14,'oneway');W_.shards.push({x:ox+2046,y:oy+688,reg:i});
- var a=mkArena(K,3600,840,900,{trig:3700,sx:3350,sy:900});S(3570,540,30,360,'door',{arena:a});S(4440,540,30,360);
+ var a=mkArena(K,3600,840,900,{trig:3700,sx:3350,sy:900});S(3570,540,30,360,'door',{arena:a});S(4440,540,30,360,'door',{arena:a});
  S(3680,790,120,14,'oneway',{arena:1});S(3920,705,120,14,'oneway',{arena:1});S(4160,790,120,14,'oneway',{arena:1});
  W_.statues.push({x:ox+3340,y:oy+900,boss:i,reg:i});
  W_.benches.push({x:ox+360,y:oy+900,reg:i});K.npcs(900);W_.altars.push({x:ox+850,y:oy+900,reg:i,id:'alt'+i});
