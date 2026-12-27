@@ -3038,6 +3038,82 @@ SCREENS.settings=function(){var el=baseSet(),body=el.querySelector('.body');
  body.insertBefore(box,body.firstChild);return el};
 })();
 
+/* ===== X80: حزمة التطوير الشاملة — موسيقى راقية لكل منطقة، آليات مناطق، زعماء مميزون، موسوعة وحوش ===== */
+(function(){
+/* --- ١) الموسيقى: إكمال سُلّم المنطقة السادسة (كان يرجع لموسيقى الأولى) وضبط الإيقاعات --- */
+MS[5]={r:73.42,s:[0,1,3,5,7,8,10],b:46}; /* المحراب الأخير: بطيء مهيب */
+MS[0].b=64;MS[1].b=78;MS[2].b=58;MS[3].b=70;MS[4].b=84;MS[6].b=62;MS[7].b=68;MS[8].b=48;
+REGT.forEach(function(t){t.v*=.8});BOST.forEach(function(t){t.v*=.85});
+/* حافلة موسيقى أنعم: مرشّح دافئ + صدى خفيف يعطي إحساس القاعات الحجرية دون أي ملفات خارجية */
+var baseMkDeck=mkDeck;
+mkDeck=function(key,m,bo,id,reg){var d=baseMkDeck(key,m,bo,id,reg);try{
+ var f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=bo?5200:3600;f.Q.value=.4;
+ var dl=AC.createDelay(1);dl.delayTime.value=bo?.21:.34;var fb=AC.createGain();fb.gain.value=.16;var wet=AC.createGain();wet.gain.value=.14;
+ d.g.disconnect();d.g.connect(f);f.connect(MG);f.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(wet);wet.connect(MG);}catch(e){}
+ return d};
+/* خفض حدة الصوت العام قليلاً: المضغّط موجود، ونخفف قناة المؤثرات */
+var baseApplyVol=applyVol;
+applyVol=function(){baseApplyVol();if(AC&&SG)SG.gain.setTargetAtTime(.45*SET.vs,AC.currentTime,.03)};
+/* --- ٢) موسيقى الضرب والمؤثرات: ناعمة، دافئة، غير مزعجة (تستبدل الأصوات الحادة فقط) --- */
+var prevSfx=sfx;
+sfx=function(n,a){if(!AC||muted||AC.state!='running'||SET.vs<=0)return;
+ switch(n){
+ case'slash':ns(.1,.16,'bandpass',900,2400,0,.8);tn(340,180,.07,'sine',.05);break;
+ case'hit':tn(150,48,.1,'sine',.2);ns(.05,.1,'lowpass',900,220);break;
+ case'kill':tn(280,64,.22,'sine',.22);tn(660,990,.12,'sine',.06,.04);break;
+ case'hurt':tn(240,70,.25,'sine',.26);ns(.16,.14,'lowpass',1100,180);break;
+ case'dash':ns(.16,.14,'bandpass',600,1800,0,.7);break;
+ case'land':ns(.06,.1,'lowpass',600,160);break;
+ case'beam':ns(.5,.22,'bandpass',2400,700,0,.7);tn(110,90,.5,'sine',.2);break;
+ case'bossdie':ns(1.2,.3,'lowpass',2400,70);tn(120,30,1.1,'sine',.35);arp([392,523,659,784],.13,'sine',.12,.5);break;
+ default:prevSfx(n,a)}};
+/* --- ٣) آليات خاصة بكل منطقة (تُضاف فوق التوليد الحالي دون تغيير أي معرّفات) --- */
+var GIM={0:'جسر متأرجح يعبر الفجوات — اركبه وانتظر توقيته',1:'نباتات نابضة تقذفك عالياً — قف فوقها',2:'منصات المصاعد تنزلق فوق بحيرات الدموع',3:'عربة منجم سريعة تعبر أعماق البلّور — احذر الأشواك',4:'أرضيات ساخنة قرب العرش — لا تقف طويلاً',5:'منصات الأجراس تظهر وتختفي على إيقاع بطيء',6:'مدّ الرماد يرفع منصات عائمة',7:'منصات المرايا تنعكس حركتها',8:'جاذبية خفيفة: قفزات أطول وسقوط أبطأ'};
+var baseGen=genRegion;
+genRegion=function(i,links){baseGen(i,links);var ox=rox(i),oy=roy(i);
+ function mover(x,y,w,range,spd){var m={x:ox+x,y:oy+y,w:w,h:14,x0:ox+x,range:range,spd:spd,phase:i*1.7,reg:i,t:'oneway',gim:1};W_.movers.push(m);addSolid(m);return m}
+ function pad(x){W_.pads.push({x:ox+x,y:oy+900,reg:i,gim:1})}
+ function spawn(x,y,t){W_.spawns.push({x:ox+x,y:oy+y,t:t,reg:i,id:i+'g'+x+'_'+t,gim:1,cave:y>1000})}
+ if(i==0){mover(2480,824,110,150,.012);spawn(2350,900,'w');spawn(2750,900,'f')}
+ if(i==1){pad(760);pad(2380);pad(3900);spawn(1500,900,'t');spawn(1650,900,'w');spawn(3200,900,'t')}
+ if(i==2){mover(1450,772,100,70,.008);mover(3350,700,100,90,.01);spawn(2000,900,'r');spawn(2150,900,'s');spawn(3600,900,'g')}
+ if(i==3){mover(2980,566,130,280,.028);W_.haz.push({x:ox+3150,y:oy+884,w:60,h:16,kind:'spike',reg:i});spawn(1700,900,'s');spawn(1850,900,'r')}
+ if(i==4){W_.haz.push({x:ox+1500,y:oy+884,w:70,h:16,kind:'spike',reg:i},{x:ox+2900,y:oy+884,w:70,h:16,kind:'spike',reg:i});spawn(2100,900,'k');spawn(2300,900,'r')}
+ if(i==5){mover(2650,700,90,40,.006);mover(3050,560,90,-40,.006);spawn(1900,900,'m');spawn(2050,900,'s')}
+ if(i==6){mover(2500,800,110,120,.014);spawn(1800,900,'hrp');spawn(2000,900,'div')}
+ if(i==7){mover(2600,760,100,-110,.012);spawn(1800,900,'mir');spawn(2000,900,'g')}
+ if(i==8){mover(2500,780,110,160,.01);spawn(1800,900,'eye');spawn(2050,900,'hal')}
+ for(var k=0;k<5;k++)W_.coins.push({id:i+'_gim'+k,x:ox+2520+k*36,y:oy+760-Math.sin(k/4*Math.PI)*36,reg:i})};
+Bus.on('region',function(e){if(e.isNew&&GIM[e.r])setTimeout(function(){try{toast('✦ '+L[e.r].n+': '+GIM[e.r],'#c6fffa')}catch(x){}},600)});
+/* جاذبية الفراغ في «ما وراء الصمت» + توقيع قتالي لكل زعيم في مرحلته الثانية فأعلى */
+var gimT=0;
+var baseStepX=step;
+step=function(){baseStepX();
+ if(state=='PLAY'&&!paused&&P&&SV){
+  if(cur==8&&!P.g&&P.vy>2)P.vy*=0.94; /* سقوط حالم */
+  if(boss&&boss.active&&boss.hp>0&&boss.phase>=1&&boss.arena){gimT++;
+   if(gimT>430){gimT=0;var G=boss.arena.G,cx=P.x+12;
+    if(boss.id==0)zoneZ({kind:'circle',x:cx,y:G-16,r:58,t:48,dur:10,dmg:1,color:'#ffd9a0',heavy:1});
+    else if(boss.id==1){for(var q=-1;q<2;q++)eProj(cx+q*70,G-320,0,1,{delay:40,fall:3.4,r:7,l:160,t:5,dmg:1,parry:1})}
+    else if(boss.id==2)zoneZ({kind:'beam',x:cx-20,y:G-330,w:40,h:330,t:52,dur:20,dmg:1,color:'#8fd8ff',heavy:1});
+    else if(boss.id==3)zoneZ({kind:'circle',x:cx,y:G-16,r:70,t:48,dur:10,dmg:1,color:'#f58bff',heavy:1});
+    else if(boss.id==4)zoneZ({kind:'beam',x:cx-22,y:G-340,w:44,h:340,t:46,dur:22,dmg:1,color:'#ffd23f',heavy:1});
+    else if(boss.id==5)zoneZ({kind:'circle',x:cx,y:G-16,r:64,t:54,dur:12,dmg:1,color:'#e8e8ff',heavy:1});
+    if(boss.id<=5)sfx('warn')}}}};
+/* --- ٤) طبقة عمق بصرية: تدرّج لوني خاص بكل منطقة فوق العالم (يحسّن فصل المقدمة) --- */
+var baseRenderX=render;
+render=function(){baseRenderX();
+ if(P&&SV&&(state=='PLAY'||state=='DEAD'||state=='VICTORY')&&!UI.cur){var c=L[cur];ctx.save();
+  var g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,c.c+'14');g.addColorStop(.55,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.28)');
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.restore()}};
+/* --- ٥) موسوعة الوحوش داخل السجلات: نقطة ضعف كل عدو بعد أول هزيمة له --- */
+try{Object.keys(EN).forEach(function(k){if(k=='dum')return;var en=EN[k],wk=(typeof WEAK!='undefined'&&WEAK[k])?WEAK[k][1]:'';
+ var entry={t:'وحش: '+en.n,art:null,b:'نقطة الضعف: '+(wk||'الضربات المتتالية والصدّ')+'. '+(en.fly?'كائن طائر — اضربه عند انقضاضه أو من منصة أعلى.':'كائن أرضي — راقب علامة «!» قبل هجومه وصدّ في اللحظة الأخيرة.')};
+ entry.u=(function(kk){return function(){try{return !!(SV&&SV.stats&&SV.stats['k_'+kk])}catch(e){return false}}})(k);
+ CXE.push(entry)})}catch(e){}
+Bus.on('kill',function(e){if(SV&&e.t)SV.stats['k_'+e.t]=(SV.stats['k_'+e.t]||0)+1});
+})();
+
 /* واجهة اختبار وتشخيص */
 Bus.on('death',function(){deadT=70});
 window.HRT={get:function(){return{state:state,ui:UI.cur,cur:cur,slot:slot,err:errLog,perf:PERF}},sv:function(){return SV},p:function(){return P},boss:function(){return boss},ens:function(){return ens},world:function(){return W_},step:step,render:render,

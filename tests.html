@@ -1,0 +1,23 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf8"><title>Hollow Runner — اختبارات آلية</title>
+<style>body{background:#04060c;color:#e2e8f0;font:14px sans-serif;padding:16px}iframe{width:844px;height:390px;border:1px solid #34477a}.ok{color:#8cffb0}.bad{color:#ff8a8a}li{margin:4px 0}</style></head><body>
+<h2>اختبارات Hollow Runner (مقاس اللعب 844×390)</h2><ul id="r"></ul>
+<iframe id="g" src="index.html"></iframe>
+<script>
+var R=document.getElementById('r');
+function t(name,fn){var li=document.createElement('li');try{var v=fn();li.textContent=(v?'✔ ':'✘ ')+name;li.className=v?'ok':'bad'}catch(e){li.textContent='✘ '+name+' — '+e.message;li.className='bad'}R.appendChild(li)}
+document.getElementById('g').addEventListener('load',function(){setTimeout(function(){
+ var w=document.getElementById('g').contentWindow,H=w.HRT;
+ t('واجهة HRT موجودة',function(){return !!H});
+ t('لا أخطاء مسجلة عند الإقلاع',function(){return H.get().err.length===0});
+ t('الحالة الابتدائية هي القائمة',function(){return H.get().state==='MENU'});
+ t('العالم مولّد: 9 مناطق (مقاعد)',function(){return H.world().benches.length>=9});
+ t('ساحات زعماء: 9 رئيسية + 3 سرية اختيارية',function(){var a=H.world().arenas;return a.length>=12&&a.filter(function(x){return x.opt}).length===3});
+ t('منصات متحركة وآليات مناطق موجودة',function(){return H.world().movers.length>=12});
+ t('وسادات قفز (نباتات/نوابض) موجودة',function(){return H.world().pads.length>=9});
+ t('صناديق وأسرار مولّدة',function(){return H.world().chests.length>=20&&H.world().secrets.length>=9});
+ t('فتح القائمة والتنقل في الواجهة يعمل',function(){H.ui('settings');var ok=H.get().ui==='settings';H.close();return ok});
+ t('خطوة لعبة دون انهيار',function(){for(var i=0;i<30;i++)H.step();return H.get().err.length===0});
+ t('رسم إطار دون انهيار',function(){H.render();return true});
+ var done=document.createElement('p');done.textContent='انتهت الاختبارات. أي ✘ أعلاه يعني مشكلة حقيقية يجب إصلاحها قبل النشر.';document.body.appendChild(done);
+},2500)});
+</script></body></html>

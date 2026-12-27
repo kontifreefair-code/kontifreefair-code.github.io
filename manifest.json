@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Hollow Runner",
   "short_name": "Hollow Runner",
-  "description": "لعبة منصّات: 5 مستويات و5 زعماء في المملكة المجوّفة",
+  "description": "لعبة منصّات وأكشن: 9 مناطق و9 زعماء رئيسيين و3 زعماء سرّيين في المملكة المجوّفة",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./index.html",
