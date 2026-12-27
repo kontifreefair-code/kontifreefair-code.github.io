@@ -850,7 +850,7 @@ function hitTarget(t,base,info){info=info||{};
  if(!t.isBoss){t.kx=(info.kb||6)*(info.dir||P.d)*(t.t=='h'||t.t=='c'||t.t=='s'?.5:1);if(info.kb>10||t.hp>0&&d>=t.mhp*.35)t.stagger=Math.max(t.stagger,22);t.alert=240}
  else{t.pressure=(t.pressure||0)+d;}
  if(SET.nums)floatText(t.x+t.w/2,t.y-4,''+d,crit?'#ffd23f':info.soul?'#9ad0ff':'#fff',crit?19:13);
- imp(t.x+t.w/2,t.y+t.h/2);burst(t.x+t.w/2,t.y+t.h/2,crit?'#ffd23f':'#fff',crit?16:9,6);
+ imp(t.x+t.w/2,t.y+t.h/2);burst(t.x+t.w/2,t.y+t.h/2,crit?'#ffd23f':'#fff',crit?16:9,6);if(crit){hs=Math.max(hs,7);shake=Math.max(shake,10);floatText(t.x+t.w/2,t.y-22,'حرجة!','#ffd23f',15)}
  if(info.burn){t.burn=120;t.burnD=Math.max(1,Math.round(d*.12))}
  if(t.isBoss&&t.hp<=0){bossDefeated(t)}else if(!t.isBoss&&t.hp<=0)killEnemy(t);
  return true}
@@ -3118,6 +3118,31 @@ genRegion=function(i,links){if(i>=6)return prevGenA(i,links);var K=genFrame(i,li
   K.act({x:2280,y:900,id:'bell5',l:'اقرع جرس الصمت',show:function(){return true},fn:function(){var on=plats[0].off;plats.forEach(function(p){p.off=on?0:1});sfx('legend');burst(ox+2280,oy+830,'#e8e8ff',40,6);toast(on?'ظهر طريق الأجراس':'اختفى طريق الأجراس','#e8e8ff')}});
   crumb(1300,800);mover(1700,730,100,80,.01);vent(3500,320,80)}
  FMTA[i].forEach(function(t,n){K.E(t,600+n*390,900)});K.E(FMTA[i][3],1500,760);K.E(FMTA[i][6],3100,760)};
+
+/* ===== الموجة 2: حركات خاصة للزعماء السرّيين 9-11 + إحساس ضربات حرجة ===== */
+MOVES.shadowRush=function(b,a,d){var k=((b.t-1)/42)|0,ph=(b.t-1)%42;if(k>=3){b.vx=0;b.atk=null;sigWeak(b);return b.t>150}
+ if(ph==0){b.d=d;b.x=inArenaX(a,(d>0?a.x+40:a.x+a.w-40)-b.w/2,20);tele(b,'#8a4dff',20);b.vx=0}
+ if(ph>16&&ph<32){b.vx=b.d*(8.6+b.phase*.6);b.atk=meleeBox(b,64);bossMelee(b,b.atk);if(ph%4==0)burst(b.x+b.w/2,b.y+b.h/2,'#8a4dff',3,2)}else b.atk=null;return false};
+MOVES.shadowFang=function(b,a){if(b.t==1){tele(b,'#8a4dff',28);b.x=inArenaX(a,P.x+12-b.w/2,20);b.y=a.G-300;b.landed=0;sfx('warn')}
+ if(b.t<26){b.vx=0;b.vy=0;return}if(!b.landed){b.vy=13;b.y+=13;if(b.y>=a.G-b.h){b.y=a.G-b.h;b.landed=b.t;shake=13;bwave(b.x+b.w/2,a.G,5);
+  [-70,70].forEach(function(o){zoneZ({kind:'espike',x:inArenaX(a,b.x+b.w/2+o,20)-13,y:a.G-46,w:26,h:46,t:30,dur:18,dmg:1,color:'#b98cff'})});sfx('wave')}}
+ if(b.landed)sigWeak(b);return b.landed&&b.t>b.landed+42};
+MOVES.sporeBloom=function(b,a){b.vx=0;if(b.t==1){tele(b,'#5cf29a',34);sfx('warn');toast('الأبواغ تنفجر — لا تقف في الدوائر!','#5cf29a')}
+ if(b.t==24||b.t==58){zoneZ({kind:'circle',x:P.x+12,y:a.G-16,r:66,t:44,dur:12,dmg:1,color:'#5cf29a',heavy:1});zoneZ({kind:'circle',x:inArenaX(a,P.x+12+(b.phase==2?150:-150),40),y:a.G-16,r:52,t:44,dur:12,dmg:1,color:'#5cf29a'})}
+ if(b.t==40||b.t==74){for(var q=0;q<(b.phase==2?5:3);q++){var x=inArenaX(a,a.x+60+Math.random()*(a.w-120),20);zoneZ({kind:'mark',x:x-9,y:a.G-6,w:18,h:6,t:36,dur:1,dmg:0,color:'#5cf29a'});eProj(x,a.G-320,0,0,{delay:36,fall:4.2,r:9,l:200,t:5,parry:0,dmg:1})}}
+ if(b.t==104)sigWeak(b);return b.t>118};
+MOVES.sporeRain=function(b,a){b.vx=0;if(b.t==1)tele(b,'#5cf29a',26);
+ if(b.t>20&&b.t<92&&b.t%8==0){var an=2.4+Math.sin(b.t*.2)*.7;bshot(b,an,3.4,{parry:0,r:8});if(b.phase==2)bshot(b,an+.5,3,{parry:0,r:7})}
+if(b.t==96)sigWeak(b);return b.t>108};
+MOVES.memoryBeams=function(b,a){hover(b,210);if(b.t==1)tele(b,'#c5a6ff',30);
+ [28,54,80,106].forEach(function(tt,q){if(b.t==tt&&(q<3||b.phase==2)){zoneZ({kind:'beam',x:inArenaX(a,P.x+12+(q%2?60:-60),24)-19,y:a.G-330,w:38,h:330,t:38,dur:18,dmg:1,color:'#c5a6ff',heavy:1});sfx('warn')}});
+ if(b.t==128)sigWeak(b);return b.t>140};
+MOVES.voidSpiral=function(b,a){hover(b,200);b.vx=(a.x+a.w/2-b.w/2-b.x)*.03;if(b.t==1)tele(b,'#c5a6ff',26);
+ if(b.t>24&&b.t<96&&b.t%5==0){var an=b.t*.15;bshot(b,an,3.1,{parry:0,r:7});bshot(b,an+2.1,3.1,{parry:0,r:7});bshot(b,an+4.2,3.1,{parry:0,r:7})}
+ if(b.t==104)sigWeak(b);return b.t>116};
+BOSS[9].ph[1].push('shadowRush');BOSS[9].ph[2].push('shadowRush','shadowFang');
+BOSS[10].ph[1].push('sporeBloom');BOSS[10].ph[2].push('sporeBloom','sporeRain');
+BOSS[11].ph[1].push('memoryBeams');BOSS[11].ph[2].push('memoryBeams','voidSpiral');
 
 window.HRT={get:function(){return{state:state,ui:UI.cur,cur:cur,slot:slot,err:errLog,perf:PERF}},sv:function(){return SV},p:function(){return P},boss:function(){return boss},ens:function(){return ens},world:function(){return W_},step:step,render:render,
  ui:function(n,a){UI.open(n,a)},close:function(){UI.close()},inp:inp,kb:function(){return kb}};
