@@ -1409,7 +1409,7 @@ function revealAt(x,y){var reg=regionAt(x,y),lx=x-rox(reg),ly=y-roy(reg),cx=clam
 function cellSeen(reg,cx,cy){var s=SV.cells[reg];return!!s&&s.charAt(cy*CX_+cx)=='1'}
 function discoverSecret(id){if(SV.secrets[id])return;var s=W_.secrets.filter(function(q){return q.id==id})[0];if(!s)return;SV.secrets[id]=1;toast('✧ منطقة سرية: '+s.n,'#d4b3ff');sfx('secret');gainXP(60+s.reg*20);Bus.emit('flag',{});writeSave('secret')}
 var regionBanner={t:0,r:0};
-function enterRegion(r,first){cur=r;regionBanner={t:200,r:r};var isNew=!SV.disc[r];SV.disc[r]=1;SV.pl.region=r;
+function enterRegion(r,first){cur=r;regionBanner={t:110,r:r};var isNew=!SV.disc[r];SV.disc[r]=1;SV.pl.region=r;
  populate(r);Bus.emit('region',{r:r,isNew:isNew});
  if(isNew){gainXP(40+r*25);writeSave('region')}
  if(isNew&&STORY[r]&&!SV.seen['ch'+r]&&!first){SV.seen['ch'+r]=1;showStory(ART['ch'+r],(r+1)+' — '+STORY[r].n,STORY[r].ch,function(){state='PLAY'})}}
@@ -1517,7 +1517,7 @@ function loadWorldFromSave(){UP=SV.UP;buildWorld();resetEnemies();endArena();tri
  makePlayer(x,y);if(P.hp<=0)P.hp=P.mh;cur=r;cam=clamp(P.x-VW*.45,0,3*RW-VW);camY=P.y-280;
  /* لا نعيد اللاعب داخل جدار */
  var inside=query(P.x,P.y,P.w,P.h).some(function(s){return s.t!='oneway'&&solidActive(s)&&ovl2(P,s)});if(inside){P.x=b.x-12;P.y=b.y-44;cur=b.reg;P.safeX=P.x;P.safeY=P.y}
- W_.coins=W_.coins.filter(function(c){return!SV.got[c.id]});SV.disc[cur]=1;SV.benches[SV.pl.bench]=1;refreshChallenges();populate(cur);regionBanner={t:180,r:cur};questCheck()}
+ W_.coins=W_.coins.filter(function(c){return!SV.got[c.id]});SV.disc[cur]=1;SV.benches[SV.pl.bench]=1;refreshChallenges();populate(cur);regionBanner={t:110,r:cur};questCheck()}
 function respawn(){var b=W_.benches.filter(function(q){return q.reg==SV.pl.bench})[0]||W_.benches[0];var reg=b.reg;
  /* نقطة التفتيش: إن مات قرب قاعة زعيم يعود قربها */
  if(deathAt&&deathAt.boss!=null&&!deathAt.opt){var a=arenaOf(deathAt.boss);teleport(rox(a.reg)+3330,roy(a.reg)+FLOOR);reg=a.reg}else teleport(b.x,b.y);
@@ -1891,7 +1891,7 @@ function drawHUD(){var k=hudScale(),i,c=L[cur];ctx.save();ctx.textBaseline='alph
  if(trial)txt('تحدي المذبح — الموجة '+Math.max(1,trial.wave)+'/3',W*.5,H*.12,14*k,'#ffb4b4');
  if(boss&&boss.active&&boss.hp>0){var bw=Math.min(460,W*.5),bx=(W-bw)/2,by=SAFE.t+22*k;txt(boss.def.n+(boss.rematch?' (إعادة)':''),W/2,by-4,13*k,'#f8fafc');bar(bx,by+2,bw,9,boss.hp/boss.mhp,boss.phase==2?'#ff4d4d':boss.phase?'#ff9b4d':L[boss.arena.reg].c,'rgba(0,0,0,.6)');ctx.fillStyle='rgba(0,0,0,.8)';ctx.fillRect(bx+bw*.33,by+2,2,9);ctx.fillRect(bx+bw*.66,by+2,2,9)}
  if(bqT>0&&bossQuote){var a=clamp(Math.min(bqT/55,(170-bqT)/30),0,1);ctx.globalAlpha=a;var fnt=Math.min(16,W*.03),lines=wrapF(bossQuote,W*.6,'bold '+fnt+'px sans-serif'),ph=lines.length*(fnt+7)+18,py=touchUsed?H*.13:H*.87;ctx.fillStyle='rgba(6,10,20,.82)';ctx.beginPath();ctx.roundRect(W*.18,py,W*.64,ph,12);ctx.fill();ctx.textAlign='center';ctx.direction='rtl';ctx.fillStyle='#e8eefc';lines.forEach(function(l,n){ctx.fillText(l,W/2,py+fnt+8+n*(fnt+7))});ctx.direction='inherit';ctx.globalAlpha=1}
- if(regionBanner.t>0&&!boss){var al=clamp(Math.min(regionBanner.t/40,(200-regionBanner.t)/25),0,1);ctx.globalAlpha=al;txt(L[regionBanner.r].n,W/2,H*.3,Math.min(30,W*.045),'#f8fafc');ctx.fillStyle=L[regionBanner.r].c;ctx.fillRect(W/2-50,H*.3+10,100,2);ctx.globalAlpha=1}
+ if(regionBanner.t>0&&!boss){var al=clamp(Math.min(regionBanner.t/25,(110-regionBanner.t)/18),0,1);ctx.globalAlpha=al*.92;txt(L[regionBanner.r].n,W/2,Math.max(34,H*.11),Math.min(21,W*.03),'#f8fafc');ctx.fillStyle=L[regionBanner.r].c;ctx.fillRect(W/2-40,Math.max(34,H*.11)+7,80,2);ctx.globalAlpha=1}
  ctx.restore()}
 function drawToasts(){for(var i=toasts.length-1;i>=0;i--){if(--toasts[i].l<=0)toasts.splice(i,1)}var k=hudScale();for(i=0;i<toasts.length;i++){var t=toasts[i];ctx.globalAlpha=Math.min(1,t.l/30);ctx.font='bold '+(12.5*k)+'px sans-serif';ctx.direction='rtl';var w=Math.min(W*.8,ctx.measureText(t.t).width+26),y=SAFE.t+H*.17+i*26*k;ctx.fillStyle='rgba(5,8,16,.78)';ctx.beginPath();ctx.roundRect(W/2-w/2,y-17*k,w,23*k,9);ctx.fill();ctx.textAlign='center';ctx.fillStyle=t.c;ctx.fillText(t.t,W/2,y,w-14);ctx.direction='inherit'}ctx.globalAlpha=1}
 /* ---------- خريطة مصغرة ---------- */
