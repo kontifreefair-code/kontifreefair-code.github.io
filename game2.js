@@ -3070,6 +3070,15 @@ SCREENS.settings=function(){var el=prevSetCloak(),body=el.querySelector('.body')
  h('div',{cls:'row'},CLOAKS.map(function(c,i){var un=cloakUnlocked(i);return B((un?'':'🔒 ')+c[0],function(){if(un){SET.cloak=i;saveSet();applyCloak();UI.render()}else toast('تُفتح باكتشاف منطقة «'+L[i].n+'»','#ffe9a8')},'sm'+((SET.cloak||0)===i?' sel':''))})));
  body.insertBefore(box,body.firstChild);return el};
 
+/* ===== وضع التصوير: إخفاء الواجهة والأزرار لالتقاط لقطات نظيفة ===== */
+if(SET.photo===undefined)SET.photo=0;
+var prevHUDPhoto=drawHUD;drawHUD=function(){if(SET.photo)return;prevHUDPhoto()};
+var prevCtlPhoto=drawControls;drawControls=function(){if(SET.photo)return;prevCtlPhoto()};
+addEventListener('pointerdown',function(){if(SET.photo&&state=='PLAY'){SET.photo=0;saveSet();toast('عادت الواجهة','#c6fffa')}},true);
+var prevSetPhoto=SCREENS.settings;
+SCREENS.settings=function(){var el=prevSetPhoto(),body=el.querySelector('.body')||el;
+ body.insertBefore(h('div',{cls:'row'},B('📸 وضع التصوير (إخفاء الواجهة — أي لمسة تُعيدها)',function(){SET.photo=1;saveSet();UI.close();toast('وضع التصوير: أي لمسة تُظهر الواجهة','#c6fffa')},'wide')),body.firstChild);return el};
+
 window.HRT={get:function(){return{state:state,ui:UI.cur,cur:cur,slot:slot,err:errLog,perf:PERF}},sv:function(){return SV},p:function(){return P},boss:function(){return boss},ens:function(){return ens},world:function(){return W_},step:step,render:render,
  ui:function(n,a){UI.open(n,a)},close:function(){UI.close()},inp:inp,kb:function(){return kb}};
 boot();var bt=document.getElementById('boot');if(bt)bt.remove();
