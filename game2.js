@@ -2212,7 +2212,7 @@ function genFrame(i,links){var ox=rox(i),oy=roy(i),K={i:i,ox:ox,oy:oy,n:0};
  if(U){S(0,0,2250,40);S(2550,0,2250,40)}else S(0,0,4800,40);
  if(D){S(0,1340,2250,60);S(2550,1340,2250,60)}else S(0,1340,4800,60);
  [[0,Lk],[4770,R]].forEach(function(w){var x=w[0],l=w[1];if(l){S(x,40,30,660);S(x,960,30,380);if(l.g){S(x,700,30,200,'gate',{req:l.g,link:l.id});W_.doors.push({x:ox+x+15,y:oy+800,req:l.g,to:l.a==i?l.b:l.a,reg:i})}}else S(x,40,30,1300)});
- if(D){S(2250,900,300,14,'oneway',{lid:1});if(D.g){S(2250,1340,300,60,'gate',{req:D.g,link:D.id});W_.doors.push({x:ox+2400,y:oy+880,req:D.g,to:D.a==i?D.b:D.a,reg:i,down:1})}}
+ if(D){if(D.g=='ab:pound'){}else{S(2250,900,300,14,'oneway',{lid:1});if(D.g)S(2250,1340,300,60,'gate',{req:D.g,link:D.id})}if(D.g)W_.doors.push({x:ox+2400,y:oy+880,req:D.g,to:D.a==i?D.b:D.a,reg:i,down:1})}
  if(U&&U.g)W_.doors.push({x:ox+2400,y:oy+880,req:U.g,to:U.a==i?U.b:U.a,reg:i,up:1});
  return K}
 function mkArena(K,x,w,G,o){var a={boss:K.i,reg:K.i,x:K.ox+x,G:K.oy+G,w:w,active:false,trig:K.ox+(o.trig||x+100)};if(o.ymin)a.ymin=K.oy+o.ymin;if(o.flip)a.flip=1;a.sp={x:K.ox+o.sx,y:K.oy+o.sy};W_.arenas.push(a);return a}
@@ -3081,6 +3081,44 @@ SCREENS.settings=function(){var el=prevSetPhoto(),body=el.querySelector('.body')
 
 /* صور النهايات التي كانت مفقودة: القاعة الذهبية للنهاية الكاملة، والأوعية للنهاية العادية */
 if(ART.gcit&&!ART.endt)ART.endt=ART.gcit;if(ART.vessels&&!ART.endn)ART.endn=ART.vessels;
+/* ===== الموجة 1: المناطق 0-5 مصممة يدوياً — آلية خاصة لكل منطقة ===== */
+var prevGenA=genRegion;
+function regCommonA(K,i,Dl){var S=K.S,ox=K.ox,oy=K.oy;
+ S(30,900,970,60);S(1000,900,120,30,'break',{id:'cave'+i,secret:'cave'+i});
+ if(Dl){S(1120,900,1130,60);if(Dl.g=='ab:pound')S(2250,900,300,30,'break',{id:'shaft'+i});S(2550,900,2220,60)}
+ else S(1120,900,3650,60);
+ S(870,960,30,380);S(2130,960,30,380);
+ [[1040,1250],[990,1160],[1060,1065],[1000,975]].forEach(function(p){S(p[0],p[1],110,12,'oneway')});
+ W_.rocks.push({x:ox+30,y:oy+960,w:840,h:380},{x:ox+2160,y:oy+960,w:90,h:380},{x:ox+2550,y:oy+960,w:2220,h:380});
+ W_.secrets.push({id:'cave'+i,n:'الأعماق المخفية — '+L[i].n,reg:i,x:ox+900,y:oy+990,w:1230,h:350});
+ K.C(2060,1340,'c');W_.notes.push({id:'n'+i,x:ox+1930,y:oy+1340,text:NOTES[i],reg:i});K.E('w',1500,1340,1);K.E('j',1800,1340,1);
+ if(i==0||i==1||i==3){var ob=i==0?9:i==1?10:11,oa={boss:ob,reg:i,x:ox+1300,G:oy+1340,w:800,active:false,trig:ox+1500,opt:1,ymin:oy+1000};W_.arenas.push(oa);S(1270,960,30,380,'door',{arena:oa})}
+ S(1420,470,18,300,'solid',{climb:1});S(1350,455,170,12,'oneway');K.C(1490,455,'k',{hint:'claw'});
+ S(3190,520,220,14);S(3190,400,220,14);S(3396,414,14,106);S(3190,414,14,106,'barrier');K.C(3340,520,'a',{hint:'soul'});K.C(3300,400,'j');
+ S(3540,790,95,14,'oneway');S(3460,680,85,14,'oneway');S(3385,570,80,14,'oneway');
+ S(2000,720,92,14,'oneway');S(2140,795,95,14,'oneway');W_.shards.push({x:ox+2046,y:oy+688,reg:i});
+ var a=mkArena(K,3600,840,900,{trig:3700,sx:3350,sy:900});S(3570,540,30,360,'door',{arena:a});S(4440,540,30,360,'door',{arena:a});
+ S(3680,790,120,14,'oneway',{arena:1});S(3920,705,120,14,'oneway',{arena:1});S(4160,790,120,14,'oneway',{arena:1});
+ W_.statues.push({x:ox+3340,y:oy+900,boss:i,reg:i});
+ W_.benches.push({x:ox+360,y:oy+900,reg:i});K.npcs(900);W_.altars.push({x:ox+850,y:oy+900,reg:i,id:'alt'+i});
+ K.C(2700,900,'g');K.C(4660,900,'h');W_.pads.push({x:ox+4420,y:oy+900,reg:i});
+ K.coins(1150,850,4,40);K.coins(2700,850,4,40);K.coins(4550,850,3,40)}
+var FMTA=[['w','f','w','r','j','h','w','f','r','c'],['w','t','f','j','t','r','w','t','f','s'],['r','s','w','g','r','j','s','f','g','h'],['s','j','c','l','s','r','j','f','c','s'],['k','b','c','r','k','j','b','f','c','k'],['k','m','s','g','k','r','m','j','s','c']];
+genRegion=function(i,links){if(i>=6)return prevGenA(i,links);var K=genFrame(i,links),S=K.S,ox=K.ox,oy=K.oy;regCommonA(K,i,linkOf(i,'D',links));
+ function mover(x,y,w,range,spd){var m={x:ox+x,y:oy+y,w:w,h:14,x0:ox+x,range:range,spd:spd,phase:i*1.7,reg:i,t:'oneway'};W_.movers.push(m);addSolid(m);return m}
+ function crumb(x,y,w){DYN.push(S(x,y,w||90,14,'oneway',{kind:'crumb',c:0}))}
+ function vent(x,h,ph){VENTS.push({x:ox+x,y:oy+900,w:56,h:h,per:320,on:170,ph:ph||0,reg:i})}
+ if(i==0){K.H(2380,884,240,16,'spike');crumb(2400,852);crumb(2520,822);S(1750,780,120,14,'oneway');S(2250,700,110,14,'oneway');mover(600,790,100,60,.01)}
+ if(i==1){vent(760,340);vent(2350,380,90);vent(3850,340,180);mover(1600,760,110,130,.016);mover(3050,680,110,-120,.014);S(1200,800,110,14,'oneway');S(2650,790,110,14,'oneway')}
+ if(i==2){mover(1500,760,110,210,.013);mover(2450,680,110,-170,.011);mover(700,800,100,120,.015);S(3100,790,110,14,'oneway')}
+ if(i==3){K.H(1150,884,560,16,'spike');crumb(1200,852);crumb(1360,822);crumb(1520,852);mover(1180,760,120,260,.024);S(2650,720,120,14,'oneway');S(3050,790,110,14,'oneway')}
+ if(i==4){K.H(1500,884,300,16,'spike');K.H(2900,884,300,16,'spike');S(1560,806,120,14,'oneway');S(2960,806,120,14,'oneway');vent(1850,430);vent(3150,430,120);mover(2400,700,100,90,.012);S(1650,760,120,14,'oneway');S(2950,760,120,14,'oneway')}
+ if(i==5){var plats=[S(2350,790,100,14,'oneway',{off:1,bellP:1}),S(2520,712,100,14,'oneway',{off:1,bellP:1}),S(2690,634,100,14,'oneway',{off:1,bellP:1})];
+  K.C(2820,634,'bj');
+  K.act({x:2280,y:900,id:'bell5',l:'اقرع جرس الصمت',show:function(){return true},fn:function(){var on=plats[0].off;plats.forEach(function(p){p.off=on?0:1});sfx('legend');burst(ox+2280,oy+830,'#e8e8ff',40,6);toast(on?'ظهر طريق الأجراس':'اختفى طريق الأجراس','#e8e8ff')}});
+  crumb(1300,800);mover(1700,730,100,80,.01);vent(3500,320,80)}
+ FMTA[i].forEach(function(t,n){K.E(t,600+n*390,900)});K.E(FMTA[i][3],1500,760);K.E(FMTA[i][6],3100,760)};
+
 window.HRT={get:function(){return{state:state,ui:UI.cur,cur:cur,slot:slot,err:errLog,perf:PERF}},sv:function(){return SV},p:function(){return P},boss:function(){return boss},ens:function(){return ens},world:function(){return W_},step:step,render:render,
  ui:function(n,a){UI.open(n,a)},close:function(){UI.close()},inp:inp,kb:function(){return kb}};
 boot();var bt=document.getElementById('boot');if(bt)bt.remove();
