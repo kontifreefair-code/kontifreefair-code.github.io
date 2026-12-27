@@ -1529,7 +1529,7 @@ Bus.on('hurt',function(){if(boss)boss.nodmg=0});
 var autoT=0;
 function update(){
  if(state=='VICTORY'){fc++;updateFxOnly();if(--victoryT<=0){var br=bossResult,i=br.id;endArena();state='PLAY';
-   if(br.first&&i<9&&STORY[i]){showStory(ART['ch'+i],STORY[i].n+' — ما بعد الزعيم',STORY[i].ep,function(){if(i==8)showEnding();else UI.open('reward')})}else UI.open('reward')}return}
+   if(br.first&&i<9&&STORY[i]){showStory(({2:ART.plague,4:ART.gcit,5:ART.mask,6:ART.ghar,7:ART.gsky})[i]||ART['ch'+i],STORY[i].n+' — ما بعد الزعيم',STORY[i].ep,function(){if(i==8)showEnding();else UI.open('reward')})}else UI.open('reward')}return}
  if(state!='PLAY')return;
  if(slowT>0){slowT--;if(slowT%2)return}
  fc++;playClock++;SV.playtime++;if(hs>0){hs--;return}
@@ -1973,7 +1973,7 @@ function loadSlot(i){var o=readSlot(i);if(!o){toast('الخانة فارغة','#
  var bak=o._bak;delete o._bak;SV=o;slot=i;P=null;loadWorldFromSave();Store.set('hr3_last',i);if(bak)toast('استُعيدت النسخة الاحتياطية للخانة','#ffd23f');return true}
 function play(){state='PLAY';UI.close();aUnlock()}
 function newGame(i){SV=blankSave();slot=i;P=null;UP=SV.UP;loadWorldFromSave();SV.seen.pro=1;SV.seen.ch0=1;SV.disc[0]=1;writeSave('new');
- showStory(ART.pro,'المملكة المجوّفة',PRO,function(){showStory(ART.ch0,'1 — '+STORY[0].n,STORY[0].ch,function(){state='PLAY';sfx('start');toast(touchUsed?'تحدّث مع الحكيمة قرب المقعد: زر «تفاعل»':'تحدّث مع الحكيمة قرب المقعد: المفتاح E','#c6fffa')})})}
+ showStory(ART.pro,'المملكة المجوّفة',PRO,function(){showStory(ART.vessels,'الأوعية السبعة',["حين بدأ النور يأكل نفسه، ركع سبعةُ فرسانٍ تحت الوهج وأقسموا أن يحملوا المملكة على سيوفهم. سمّوهم «الأوعية» — كلٌّ منهم وعاءٌ لذكرى المدينة التي أحبّها.","ستةٌ منهم صاروا أسماءً على القبور... والسابع استيقظ في مفترق الطرق المنسي، قناعُه فارغ، ولا يعرف أنه كان واحداً منهم."],function(){showStory(ART.ch0,'1 — '+STORY[0].n,STORY[0].ch,function(){state='PLAY';sfx('start');toast(touchUsed?'تحدّث مع الحكيمة قرب المقعد: زر «تفاعل»':'تحدّث مع الحكيمة قرب المقعد: المفتاح E','#c6fffa')})})})}
 function quitToMenu(){writeSave('menu');state='MENU';paused=false;endArena();trial=null;UI.stack.length=0;UI.cur=null;UI.open('menu')}
 SCREENS.menu=function(){var has=!!SV;return h('div',{cls:'menu'},h('h1',null,'HOLLOW RUNNER'),h('div',{cls:'sub'},'المملكة المجوّفة'),
  has?h('div',{cls:'dim'},'الخانة '+(slot+1)+' · مستوى '+SV.pl.level+' · '+L[SV.pl.region].n+(SV.ng?' · NG+'+SV.ng:'')):null,
@@ -3079,6 +3079,8 @@ var prevSetPhoto=SCREENS.settings;
 SCREENS.settings=function(){var el=prevSetPhoto(),body=el.querySelector('.body')||el;
  body.insertBefore(h('div',{cls:'row'},B('📸 وضع التصوير (إخفاء الواجهة — أي لمسة تُعيدها)',function(){SET.photo=1;saveSet();UI.close();toast('وضع التصوير: أي لمسة تُظهر الواجهة','#c6fffa')},'wide')),body.firstChild);return el};
 
+/* صور النهايات التي كانت مفقودة: القاعة الذهبية للنهاية الكاملة، والأوعية للنهاية العادية */
+if(ART.gcit&&!ART.endt)ART.endt=ART.gcit;if(ART.vessels&&!ART.endn)ART.endn=ART.vessels;
 window.HRT={get:function(){return{state:state,ui:UI.cur,cur:cur,slot:slot,err:errLog,perf:PERF}},sv:function(){return SV},p:function(){return P},boss:function(){return boss},ens:function(){return ens},world:function(){return W_},step:step,render:render,
  ui:function(n,a){UI.open(n,a)},close:function(){UI.close()},inp:inp,kb:function(){return kb}};
 boot();var bt=document.getElementById('boot');if(bt)bt.remove();
