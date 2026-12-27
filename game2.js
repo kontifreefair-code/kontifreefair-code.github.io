@@ -1474,12 +1474,12 @@ function respec(){var c=respecCost();if(SV.coins<c)return false;var back=0;for(v
 /* ---------- تحديات المذابح ---------- */
 var trial=null;
 function spawnWave(x,y,reg,n,elite,ev){var pool=REG_EN[reg].filter(function(t){return t!='t'&&t!='l'});for(var i=0;i<n;i++){var sx=clamp(x+(i%2?1:-1)*(120+i*45),rox(reg)+60,rox(reg)+RW-80);var e=makeEnemy({t:pick(pool),reg:reg,x:sx,y:y},{elite:elite&&i==0,event:ev});e.alert=600;e.hy=y;ens.push(e);burst(sx,y-30,'#ff6b6b',20,5)}}
-function startTrial(a){trial={a:a,wave:0,t:40,reg:a.reg};toast('التحدي يبدأ!','#ff8a8a');sfx('bossstart');state='PLAY'}
+function startTrial(a){var ext=!!SV.flags['trial_'+a.reg];trial={a:a,wave:0,t:40,reg:a.reg,max:ext?5:3};toast(ext?'تحدٍّ ممتدّ — خمس موجات!':'التحدي يبدأ!','#ff8a8a');sfx('bossstart');state='PLAY'}
 function updateTrial(){if(!trial)return;var a=trial.a;if(Math.abs(P.x-a.x)>900||Math.abs(P.y+P.h-a.y)>500){toast('غادرتَ ساحة التحدي','#94a3b8');ens=ens.filter(function(e){return e.event!='trial'});trial=null;return}
  if(ens.some(function(e){return e.event=='trial'&&!e.dead}))return;if(--trial.t>0)return;
- if(trial.wave>=3){var reg=trial.reg;var n=SV.flags['trial_'+reg]||0;SV.flags['trial_'+reg]=n+1;SV.stats.challenges++;var c=gainCoins((n?40:120)+reg*20);gainXP((n?40:150)+reg*30);if(!n){SV.essence+=2;addCons('ore',2)}
+ if(trial.wave>=(trial.max||3)){var reg=trial.reg;var n=SV.flags['trial_'+reg]||0;SV.flags['trial_'+reg]=n+1;SV.stats.challenges++;var c=gainCoins((n?40:120)+reg*20);gainXP((n?40:150)+reg*30);if(!n){SV.essence+=2;addCons('ore',2)}
   toast('✔ اجتزتَ التحدي! +'+c+' عملة','#8cffb0');sfx('clear');trial=null;Bus.emit('challengeDone',{});writeSave('trial');return}
- trial.wave++;trial.t=60;toast('الموجة '+trial.wave+' / 3','#ffb4b4');spawnWave(a.x,a.y,trial.reg,1+trial.wave,trial.wave==3,'trial')}
+ trial.wave++;trial.t=60;toast('الموجة '+trial.wave+' / '+(trial.max||3),'#ffb4b4');spawnWave(a.x,a.y,trial.reg,1+trial.wave,trial.wave==(trial.max||3),'trial')}
 /* ---------- أحداث العالم ---------- */
 var WEV={cur:null,next:45*60,moon:0,moonNext:8*60*60};
 function safeZone(x){var l=x%RW;return l<820}
@@ -3143,6 +3143,14 @@ MOVES.voidSpiral=function(b,a){hover(b,200);b.vx=(a.x+a.w/2-b.w/2-b.x)*.03;if(b.
 BOSS[9].ph[1].push('shadowRush');BOSS[9].ph[2].push('shadowRush','shadowFang');
 BOSS[10].ph[1].push('sporeBloom');BOSS[10].ph[2].push('sporeBloom','sporeRain');
 BOSS[11].ph[1].push('memoryBeams');BOSS[11].ph[2].push('memoryBeams','voidSpiral');
+
+/* ===== الموجة 3: محتوى إضافي — إنجازات ونبض الخطر ===== */
+ACH.push(['kingdom_full','مستكشف المملكة','أكمل استكشاف المناطق التسع بنسبة 100%',function(){return!!SV.flags.full_all}],
+['trials_9','روح لا تنكسر','اجتز 9 تحديات مذبح',function(){return SV.stats.challenges>=9}],
+['secret3','صائد السرّيين','اهزم الزعماء السرّيين الثلاثة بأسلوبك الخاص',function(){return[9,10,11].every(function(i){return SV.bosses[i]&&SV.bosses[i].dead})}]);
+var prevDrawHUD2=drawHUD;
+drawHUD=function(){prevDrawHUD2();if(state=='PLAY'&&P&&P.mh&&P.hp/P.mh<=.3&&P.hp>0&&!SET.photo){var pu=.25+.2*Math.sin(fc*.18),g=ctx.createRadialGradient(W/2,H/2,H*.32,W/2,H/2,H*.75);g.addColorStop(0,'rgba(180,0,0,0)');g.addColorStop(1,'rgba(180,0,0,'+pu+')');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
+ if(state=='PLAY'&&boss&&boss.active&&!SET.photo){txt('⏱ '+(Math.floor((playClock-boss.start)/60)+':'+('0'+Math.floor((playClock-boss.start)%60)).slice(-2)),W/2,H*.11+34,12,'#cbd5e1')}};
 
 window.HRT={get:function(){return{state:state,ui:UI.cur,cur:cur,slot:slot,err:errLog,perf:PERF}},sv:function(){return SV},p:function(){return P},boss:function(){return boss},ens:function(){return ens},world:function(){return W_},step:step,render:render,
  ui:function(n,a){UI.open(n,a)},close:function(){UI.close()},inp:inp,kb:function(){return kb}};
