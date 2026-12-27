@@ -3144,9 +3144,8 @@ genRegion=function(i,links){if(i>=6)return prevGen(i,links);var K=genFrame(i,lin
  function mover(x,y,w,range,spd){var m={x:ox+x,y:oy+y,w:w,h:14,x0:ox+x,range:range,spd:spd,phase:i*1.7,reg:i,t:'oneway'};W_.movers.push(m);addSolid(m);return m}
  function crumb(x,y,w){DYN.push(S(x,y,w||90,14,'oneway',{kind:'crumb',c:0}))}
  function vent(x,h,ph){VENTS.push({x:ox+x,y:oy+900,w:56,h:h,per:320,on:170,ph:ph||0,reg:i})}
- if(i==0){/* جسر ينهار فوق الأشواك + صدع مختصر للعودة */
+ if(i==0){/* جسر ينهار فوق الأشواك */
   K.H(2380,884,240,16,'spike');crumb(2400,852);crumb(2520,822);
-  RIFTS.push({x:ox+4560,y:oy+900,x2:ox+430,y2:oy+900,reg:0});
   mover(600,790,100,60,.01);S(1750,780,120,14,'oneway');S(2250,700,110,14,'oneway')}
  if(i==1){/* نوافير أبواغ تقذفك + كروم (منصات) متأرجحة */
   vent(760,340);vent(2350,380,90);vent(3850,340,180);mover(1600,760,110,130,.016);mover(3050,680,110,-120,.014);
