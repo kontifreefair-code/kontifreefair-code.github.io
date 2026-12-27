@@ -1868,7 +1868,7 @@ function drawMenuHero(x,y,s){ctx.save();ctx.translate(x,y);ctx.scale(s,s);var p=
 function cloakFan(x,y,d){var c=[];for(var i=0;i<7;i++){var w=Math.sin(fc*.07-i*.8)*i*.8;c.push({x:x-d*(i*3.6-w*.3),y:y+i*3.9+w*.5})}return c}
 
 /* ===== HUD + INPUT ===== */
-var ART={};(function(){for(var k in ARTS){var im=new Image();im.src=ARTS[k];ART[k]=im}})();
+var ART={};(function(){for(var k in ARTS)(function(key){var im=null;Object.defineProperty(ART,key,{enumerable:true,get:function(){if(!im){im=new Image();im.src=ARTS[key]}return im}}) })(k)})();
 var heartP=null;
 function bar(x,y,w,h,f,col,bg){ctx.fillStyle=bg||'rgba(255,255,255,.14)';ctx.beginPath();ctx.roundRect(x,y,w,h,h/2);ctx.fill();if(f>0){ctx.fillStyle=col;ctx.beginPath();ctx.roundRect(x,y,Math.max(h,w*Math.min(1,f)),h,h/2);ctx.fill()}}
 function wrapF(t,maxW,font){ctx.font=font;var words=String(t).split(' '),lines=[],c='';for(var i=0;i<words.length;i++){var test=c?c+' '+words[i]:words[i];if(ctx.measureText(test).width>maxW&&c){lines.push(c);c=words[i]}else c=test}if(c)lines.push(c);return lines}
@@ -3223,6 +3223,98 @@ var prevRender=render;
 render=function(){prevRender();
  if(P&&SV&&state=='PLAY'&&!UI.cur&&L[cur]){var c=L[cur],bx=((900-cam*.12)%(W+520)+W+520)%(W+520)-260;
   ctx.save();ctx.globalAlpha=.4;ctx.fillStyle=c.b;sil(c.k,bx,H*.86,190,54);ctx.globalAlpha=.25;sil(c.k,bx+300,H*.9,120,34);ctx.restore()}};
+})();
+
+/* ===== X100: المراحل 2-7 — زعماء مميزون، منافس، الأعماق ومسار اليوم، عباءات وتصوير، ترجمة، تباين بصري ===== */
+(function(){
+/* ---------- المرحلة 3: هجومان خاصان لكل زعيم من 1-6 + نقطة ضعف بعدها ---------- */
+function sigWeak(b){b.weak=55;floatText(b.x+b.w/2,b.y-16,'◎ نقطة ضعف!','#8cffb0',15)}
+MOVES.slam2=function(b,a){if(b.t==1){tele(b,'#ff4d4d',30);b.d=P.x<b.x?-1:1}if(b.t<30){b.vx=0;return}if(b.t==30){b.vy=-12;b.vx=clamp((P.x-b.x)/40,-6.5,6.5);b.g=0;return}gravityB(b);if(b.g&&!b.landed){b.landed=b.t;shake=16;bwave(b.x+b.w/2,a.G,5.4);[-90,0,90].forEach(function(o){zoneZ({kind:'espike',x:inArenaX(a,b.x+b.w/2+o,20)-14,y:a.G-52,w:28,h:52,t:36,dur:20,dmg:1,color:'#ffd9a0'})});sfx('wave')}if(b.landed)sigWeak(b);return b.landed&&b.t>b.landed+40};
+MOVES.rush3=function(b,a,d){var k=((b.t-1)/44)|0,ph=(b.t-1)%44;if(k>=3){b.vx=0;sigWeak(b);return b.t>140}if(ph==0){b.d=d;tele(b,'#ff4d4d',22);b.vx=0}if(ph>22&&ph<40)b.vx=b.d*(7.4+b.phase*.7);else if(ph>=40)b.vx=0;if(b.def.fly)b.y+=(a.G-b.h-b.y)*.12;return false};
+MOVES.vineSnare=function(b,a){hover(b,190);if(b.t==1)tele(b,'#5cf29a',30);if(b.t==30||b.t==62){zoneZ({kind:'circle',x:P.x+12,y:a.G-16,r:62,t:42,dur:10,dmg:1,color:'#5cf29a',heavy:1});sfx('warn')}if(b.t==48){sfx('shot');for(var q=-1;q<2;q++)bshot(b,aimA(b)+q*.22,4.2)}if(b.t==95)sigWeak(b);return b.t>110};
+MOVES.spearRain=function(b,a){hover(b,230,.06);b.vx=(clamp(P.x-20,a.x+60,a.x+a.w-90)-b.x)*.04;if(b.t==1||b.t==50){sfx('warn');var cnt=b.phase==2?8:6;for(var q=0;q<cnt;q++){var x=inArenaX(a,P.x+12+(q-(cnt-1)/2)*54,20);zoneZ({kind:'mark',x:x-10,y:a.G-6,w:20,h:6,t:34,dur:1,dmg:0,color:'#5cf29a'});eProj(x,a.G-330,0,0,{delay:34,fall:4.6,r:8,l:200,t:5,parry:0,dmg:1})}}if(b.t==100)sigWeak(b);return b.t>118};
+MOVES.soulChains=function(b,a){hover(b,180);if(b.t==1)tele(b,'#8fd8ff',28);[30,58,86].forEach(function(tt,q){if(b.t==tt){zoneZ({kind:'beam',x:inArenaX(a,P.x+12,20)-20,y:a.G-330,w:40,h:330,t:40,dur:20,dmg:1,color:'#8fd8ff',heavy:1});sfx('warn')}});if(b.t==120)sigWeak(b);return b.t>132};
+MOVES.ghostWall=function(b,a){hover(b,200);if(b.t==1)tele(b,'#8fd8ff',30);if(b.t==34){sfx('shot');for(var k=0;k<7;k++)bshot(b,-.5+k*.32,3.1,{homing:.05,r:9,l:260})}if(b.t==80)sigWeak(b);return b.t>96};
+MOVES.crystalPrison=function(b,a){hover(b,170);if(b.t==1){tele(b,'#f58bff',32);[-110,0,110].forEach(function(o){zoneZ({kind:'espike',x:inArenaX(a,P.x+12+o,20)-14,y:a.G-56,w:28,h:56,t:42,dur:26,dmg:1,color:'#f58bff'})});sfx('warn')}if(b.t==60){sfx('shot');bshot(b,aimA(b),4.4);bshot(b,aimA(b)+.3,4)}if(b.t==95)sigWeak(b);return b.t>110};
+MOVES.shardStorm=function(b,a){hover(b,190,.06);if(b.t==1)tele(b,'#f58bff',26);if(b.t>26&&b.t<86&&b.t%5==0){var an=b.t*.16;bshot(b,an,3.2,{parry:0,r:7});bshot(b,an+3.14,3.2,{parry:0,r:7})}if(b.t==92)sigWeak(b);return b.t>104};
+MOVES.sunFlare=function(b,a){hover(b,190,.06);if(b.t==1){tele(b,'#ffd23f',36);sfx('warn');zoneZ({kind:'circle',x:a.x+a.w/2,y:a.G-16,r:120,t:52,dur:14,dmg:2,color:'#ffd23f',heavy:1});[a.x+70,a.x+a.w-70].forEach(function(x){zoneZ({kind:'beam',x:x-22,y:a.G-340,w:44,h:340,t:52,dur:20,dmg:1,color:'#ffd23f',heavy:1})})}if(b.t==80)sigWeak(b);return b.t>94};
+MOVES.heatWaves=function(b,a){hover(b,170);if(b.t==24||b.t==52){bwave(b.x+b.w/2,a.G,5.6);zoneZ({kind:'circle',x:P.x+12,y:a.G-16,r:56,t:40,dur:10,dmg:1,color:'#ff9b62',heavy:1})}if(b.t==84)sigWeak(b);return b.t>96};
+MOVES.bellToll=function(b,a){if(b.t==1){sfx('warn');toast('🔔 الجرس يقرع... الدوائر قادمة','#e8e8ff')}if(b.def.fly)hover(b,200);[26,64,102].forEach(function(tt){if(b.t==tt)zoneZ({kind:'circle',x:P.x+12,y:P.y+22,r:72,t:40,dur:10,dmg:2,color:'#e8e8ff',heavy:1})});if(b.t==140)sigWeak(b);return b.t>152};
+MOVES.crownFall=function(b,a){if(b.def.fly)hover(b,210);b.vx=(clamp(P.x-20,a.x+60,a.x+a.w-90)-b.x)*.04;if(b.t==1||b.t==46){sfx('warn');for(var q=0;q<7;q++){var x=inArenaX(a,P.x+12+(q-3)*58,20);zoneZ({kind:'mark',x:x-10,y:a.G-6,w:20,h:6,t:36,dur:1,dmg:0,color:'#e8e8ff'});eProj(x,a.G-330,0,0,{delay:36,fall:4.4,r:8,l:200,t:5,parry:0,dmg:1})}}if(b.t==102)sigWeak(b);return b.t>116};
+var SIGA=['slam2','vineSnare','soulChains','crystalPrison','sunFlare','bellToll'],SIGB=['rush3','spearRain','ghostWall','shardStorm','heatWaves','crownFall'];
+for(var bi=0;bi<6;bi++){BOSS[bi].ph[1].push(SIGA[bi]);BOSS[bi].ph[2].push(SIGA[bi],SIGB[bi])}
+/* ---------- المرحلة 4: المنافس «ظلٌّ أحمر» — ظهورات وقرار أخير ---------- */
+var prevGen2=genRegion;
+genRegion=function(i,links){prevGen2(i,links);if(i!=0&&i!=2&&i!=5)return;var n=i==0?0:i==2?1:2,stage=SV?0:0;
+ ACT_.push({x:rox(i)+640,y:roy(i)+900,reg:i,id:'rival'+n,l:'تحدّث إلى الظل الأحمر',show:(function(nn){return function(){return !(SV&&SV.flags['rival'+nn])&&!(SV&&SV.flags.rivalDone)}})(n),
+ fn:(function(nn){return function(){setFlag('rival'+nn);SV.flags.rivalN=(SV.flags.rivalN||0)+1;
+  if(nn<2){toast(['الظل الأحمر: «أنا سبقتك إلى كل باب... وكلها كانت مقفلة بوجهي.»','الظل الأحمر: «تقاتل ببطء. الصمت لا ينتظر أحداً — ولا أنا.»'][nn],'#ff8fa3');sfx('talk');gainXP(80)}
+  else UI.confirm('الظل الأحمر','«سئمت السباق وحيداً. إمّا أن نسير معاً... أو يتقدّم واحدٌ منا فقط.»',function(){},'placeholder');
+  if(nn==2){UI.confirm('قرار الظل الأحمر','تحالف: يفتح لك طريقاً ويرافق ظلّه ضرباتك. مواجهة: قاتل ظلّ الفارس بنفسك الآن.',function(){setFlag('rivalAlly');setFlag('rivalDone');giveItem('x_feather');toast('تحالف الظل الأحمر: حصلت على ريشة العثة ورفقة ظلّه','#8cffb0');writeSave('rival')});
+   setTimeout(function(){},0)}
+  writeSave('rival')}})(n)})};
+Bus.on('boss',function(e){if(SV&&SV.flags.rivalAlly&&!SV.flags.rivalPaid){SV.flags.rivalPaid=1;SV.essence+=3;toast('ظلّ حليفك جمع 3 أرواح من القتال','#ff8fa3')}});
+/* ---------- المرحلة 5: الأعماق + مسار اليوم ---------- */
+var DEPTH=null;
+function depthRegion(seed,n){var r=rng(seed+n*131);return (r()*9)|0}
+function startDepths(daily){if(!SV||!P)return;var seed=daily?(+new Date().toISOString().slice(0,10).replace(/-/g,'')):((Math.random()*89999+10000)|0);
+ DEPTH={n:0,daily:!!daily,seed:seed,ess:0};toast(daily?'مسار اليوم — بذرة '+seed:'الأعماق — بذرة '+seed,'#c5a6ff');nextDepth()}
+function nextDepth(){var reg=depthRegion(DEPTH.seed,DEPTH.n),a=W_.altars.filter(function(o){return o.reg==reg})[0]||W_.altars[0];
+ teleport(a.x,a.y);cur=a.reg;enterRegion(a.reg,true);state='PLAY';UI.close();DEPTH.room=DEPTH.n+1;toast('غرفة الأعماق '+(DEPTH.n+1)+' — '+L[a.reg].n,'#c5a6ff');setTimeout(function(){try{startTrial(a)}catch(e){}},400)}
+SCREENS.depthPick=function(){return panel('اختر قوة الغرفة التالية',[
+ h('div',{cls:'summary'},'أكملت '+(DEPTH?DEPTH.n:0)+' غرف · جوهر متراكم: '+(DEPTH?DEPTH.ess:0)),
+ h('div',{cls:'grid g3'},
+  B('❤ شفاء كامل',function(){P.hp=P.mh;nextDepth()},'card'),
+  B('✦ جوهر وعملات',function(){SV.essence+=2;DEPTH.ess+=2;gainCoins(60);nextDepth()},'card'),
+  B('⚡ قصوى جاهزة',function(){P.ult=100;toast('الضربة القصوى جاهزة','#ff8fa3');nextDepth()},'card')),
+ h('div',{cls:'row center'},B('إنهاء الجولة',function(){endDepths()},'danger'))])};
+function endDepths(){if(!DEPTH)return;var n=DEPTH.n,ess=DEPTH.ess+n;SV.essence+=n;if(n>(SV.flags.depthBest||0))SV.flags.depthBest=n;
+ if(DEPTH.daily){SV.flags['daily_'+DEPTH.seed]=n;UI.open('dailyCard')}else{toast('انتهت جولة الأعماق: '+n+' غرف · +'+ess+' جوهر','#c5a6ff');UI.close()}DEPTH=null;writeSave('depths')}
+Bus.on('challengeDone',function(){if(DEPTH){DEPTH.n++;if(DEPTH.n>=6)endDepths();else UI.open('depthPick')}});
+Bus.on('death',function(){if(DEPTH){toast('سقطت في الأعماق بعد '+DEPTH.n+' غرف — الجوهر المتراكم لك','#c5a6ff');endDepths()}});
+SCREENS.dailyCard=function(){var n=SV.flags.depthBest||0,txt='🏰 Hollow Runner — مسار اليوم\nغرف مكتملة اليوم: '+(DEPTH?DEPTH.n:(SV.flags['daily_'+(+new Date().toISOString().slice(0,10).replace(/-/g,''))]||0))+'\nأفضل عمق: '+n+' غرف\n'+new Date().toLocaleDateString('ar');
+ return panel('بطاقة نتيجة مسار اليوم',[h('textarea',{rows:5,readonly:1},txt),h('div',{cls:'row center'},B('نسخ البطاقة',function(){try{navigator.clipboard.writeText(txt);toast('نُسخت البطاقة','#8cffb0')}catch(e){toast('انسخ النص يدوياً','#ffe9a8')}},'pri'),B('إغلاق',function(){UI.close()},''))])};
+var prevLevels=SCREENS.levels;
+SCREENS.levels=function(){var el=prevLevels(),b=el.querySelector('.body')||el;
+ b.insertBefore(h('div',{cls:'card'},h('b',null,'🕳 الأعماق ومسار اليوم'),h('div',{cls:'dim'},'غرف تحدٍّ متسلسلة ببذرة — قوة من ثلاث بعد كل غرفة، والموت ينهي الجولة بمكافآت دائمة. أفضل عمق: '+(SV.flags.depthBest||0)),
+  h('div',{cls:'row'},B('ابدأ الأعماق',function(){UI.close();startDepths(false)},'sm pri'),B('مسار اليوم',function(){UI.close();startDepths(true)},'sm'))),b.firstChild);return el};
+/* ---------- المرحلة 5ب: ألوان العباءة ووضع التصوير ---------- */
+if(SET.cloak===undefined)SET.cloak=0;if(SET.photo===undefined)SET.photo=0;if(SET.lang===undefined)SET.lang='ar';
+var CLOAKS=[['القرمزية','#8e1f31','#3a0a16'],['زرقاء الليل','#1d3f8e','#0a1638'],['خضراء الغابة','#1d7a4a','#08381f'],['ذهبية الوهج','#a8741a','#4a2f05'],['بنفسجية الصمت','#5b2ea6','#1d0a3d']];
+function cloakOK(i){if(i<3)return true;try{return Object.keys(HRX.ach||{}).length>=(i==3?8:14)}catch(e){return false}}
+function applyCloak(){var c=CLOAKS[SET.cloak||0];PAL_HERO.c1=c[1];PAL_HERO.c2=c[2]}
+var prevSettings=SCREENS.settings;
+SCREENS.settings=function(){var el=prevSettings(),body=el.querySelector('.body');
+ var box=h('div',null,h('h3',null,'المظهر واللغة'),
+  h('div',{cls:'set'},h('span',null,'لون العباءة'),h('div',{cls:'row'},CLOAKS.map(function(c,i){return B(c[0],function(){if(cloakOK(i)){SET.cloak=i;saveSet();applyCloak();UI.render()}else toast('تُفتح بالإنجازات ('+(i==3?8:14)+')','#ffe9a8')},'sm'+(SET.cloak==i?' sel':''))}))),
+  h('div',{cls:'set'},h('span',null,'اللغة Language'),h('div',{cls:'row'},B('العربية',function(){SET.lang='ar';saveSet();UI.render()},'sm'+(SET.lang=='ar'?' sel':'')),B('English',function(){SET.lang='en';saveSet();UI.render()},'sm'+(SET.lang=='en'?' sel':'')))),
+  h('div',{cls:'row'},B('📸 وضع التصوير (إخفاء الواجهة)',function(){SET.photo=1;saveSet();UI.close();toast('وضع التصوير: أي لمسة تُظهر الواجهة','#c6fffa')},'sm')));
+ body.insertBefore(box,body.firstChild);return el};
+var prevHUD=drawHUD;drawHUD=function(){if(SET.photo)return;prevHUD()};
+var prevCtl=drawControls;drawControls=function(){if(SET.photo)return;prevCtl()};
+addEventListener('pointerdown',function(){if(SET.photo&&state=='PLAY'){SET.photo=0;saveSet()}},true);
+applyCloak();
+/* ---------- المرحلة 6ب: تطبيق الإنجليزية على القوائم ---------- */
+var prevUIRender=UI.render;
+UI.render=function(){prevUIRender();applyCloak();
+ if(SET.lang=='en'&&window.HR_LANG){var map=HR_LANG.en.map;uiEl.dir='ltr';
+  var tw=document.createTreeWalker(uiEl,NodeFilter.SHOW_TEXT);var nodes=[];while(tw.nextNode())nodes.push(tw.currentNode);
+  nodes.forEach(function(nd){var t=nd.nodeValue,tt=t.trim();if(map[tt])nd.nodeValue=t.replace(tt,map[tt])});
+  var h1=uiEl.querySelector('.menu h1');if(h1)h1.style.letterSpacing='2px'}
+ else uiEl.dir='rtl'};
+/* ---------- المرحلة 6ج: ملفات موسيقى حقيقية اختيارية (إن وُجدت في audio/music/ تحل محل المولّدة) ---------- */
+var REALAU={};
+function tryRealAudio(){for(var i=0;i<9;i++)(function(i){var a=new Audio();a.loop=true;a.preload='auto';a.volume=.5;
+ a.addEventListener('canplaythrough',function(){REALAU[i]=a});
+ a.src='audio/music/region'+i+'.ogg';})(i)}
+addEventListener('pointerdown',function h(){removeEventListener('pointerdown',h);try{tryRealAudio()}catch(e){}},{once:false});
+var prevMTick=mTick;
+mTick=function(){var a=REALAU[cur],bo=!!(boss&&boss.active&&boss.hp>0);
+ if(a&&!bo&&(state=='PLAY')&&!paused&&!muted&&SET.vm>0){if(a.paused)a.play().catch(function(){});if(AU.bus){AU.bus.gain.setTargetAtTime(0,AC?AC.currentTime:0,.3)}return}
+ if(a&&!a.paused)a.pause();prevMTick()};
+/* ---------- المرحلة 2: تباين المنصات — خط علوي مضيء يفصلها عن الخلفية ---------- */
+var prevDrawSolid=drawSolid;
+drawSolid=function(p){prevDrawSolid(p);if((p.t=='solid'||p.t=='oneway')&&p.w>=30&&onScreen(p.x,p.y-4,p.w,p.h+8)){var c=L[p.reg];ctx.save();ctx.globalAlpha=.55;ctx.fillStyle=c.c;ctx.fillRect(p.x,p.y,p.w,2);ctx.globalAlpha=.18;ctx.fillRect(p.x,p.y+2,p.w,3);ctx.restore()}};
 })();
 
 /* واجهة اختبار وتشخيص */
