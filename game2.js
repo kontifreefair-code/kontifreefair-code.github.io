@@ -3057,6 +3057,19 @@ MOVES.crownFall=function(b,a){if(b.def.fly)hover(b,210);b.vx=(clamp(P.x-20,a.x+6
 var SIGA=['slam2','vineSnare','soulChains','crystalPrison','sunFlare','bellToll'],SIGB=['rush3','spearRain','ghostWall','shardStorm','heatWaves','crownFall'];
 for(var bi=0;bi<6;bi++){BOSS[bi].ph[1].push(SIGA[bi]);BOSS[bi].ph[2].push(SIGA[bi],SIGB[bi])}
 
+/* ===== العباءات: عباءة جديدة تُفتح مع اكتشاف كل منطقة ===== */
+var CLOAKS=[['قرمزية المفترق','#8e1f31','#3a0a16'],['خضراء المسار','#1d7a4a','#08381f'],['زرقاء الدموع','#1d4f8e','#0a1f3d'],['بنفسجية البلّور','#7a2ea6','#26083d'],['ذهبية الوهج','#a8741a','#4a2f05'],['فضّية المحراب','#8e9bb5','#2c3242'],['برتقالية الرماد','#a84a1a','#3d1c05'],['فيروزية المرايا','#149a8e','#05332e'],['أرجوانية الصمت','#5b2ea6','#1d0a3d']];
+if(SET.cloak===undefined)SET.cloak=0;
+function cloakUnlocked(i){return i===0||!!(SV&&SV.disc&&SV.disc[i])}
+function applyCloak(){var i=SET.cloak||0;if(i>=CLOAKS.length||!cloakUnlocked(i))i=0;var c=CLOAKS[i];PAL_HERO.c1=c[1];PAL_HERO.c2=c[2];PAL_HERO.mark=c[1]}
+applyCloak();
+Bus.on('region',function(e){applyCloak();if(e.isNew&&e.r>0)toast('🧥 عباءة جديدة: '+CLOAKS[e.r][0]+' (من الإعدادات)','#ffd9a0')});
+var prevSetCloak=SCREENS.settings;
+SCREENS.settings=function(){var el=prevSetCloak(),body=el.querySelector('.body')||el;
+ var box=h('div',null,h('h3',null,'العباءة — تُفتح عباءة مع كل منطقة جديدة'),
+ h('div',{cls:'row'},CLOAKS.map(function(c,i){var un=cloakUnlocked(i);return B((un?'':'🔒 ')+c[0],function(){if(un){SET.cloak=i;saveSet();applyCloak();UI.render()}else toast('تُفتح باكتشاف منطقة «'+L[i].n+'»','#ffe9a8')},'sm'+((SET.cloak||0)===i?' sel':''))})));
+ body.insertBefore(box,body.firstChild);return el};
+
 window.HRT={get:function(){return{state:state,ui:UI.cur,cur:cur,slot:slot,err:errLog,perf:PERF}},sv:function(){return SV},p:function(){return P},boss:function(){return boss},ens:function(){return ens},world:function(){return W_},step:step,render:render,
  ui:function(n,a){UI.open(n,a)},close:function(){UI.close()},inp:inp,kb:function(){return kb}};
 boot();var bt=document.getElementById('boot');if(bt)bt.remove();
