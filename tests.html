@@ -21,6 +21,7 @@ document.getElementById('g').addEventListener('load',function(){setTimeout(funct
  t('عمود ساحة الزعيم الثابت مخفي خارج القتال (بوابة ساحة فقط)',function(){var W=H.world();var plain=W.solids.filter(function(x){return x.reg===1&&x.t==='solid'&&x.w===30&&x.h>=300&&x.y+x.h===2300});var doors=W.solids.filter(function(x){return x.reg===1&&x.t==='door'&&x.h>=300});return plain.length===0&&doors.length>=2});
  t('الجدران الحدودية الجانبية موجودة كما في التصميم الأصلي',function(){var W=H.world();return W.solids.filter(function(x){return x.w===30&&(x.h===660||x.h===1300)&&((x.x%4800)===0||(x.x%4800)===4770)}).length>=10});
  t('بئر البلّور: جدران البئر موجودة، أرضية متشققة تتطلب الضربة الأرضية، ولا بوابة pound مستحيلة',function(){var W=H.world(),br=W.solids.filter(function(x){return x.id==='shaft2'})[0];if(!br)return false;var walls=W.solids.filter(function(x){return x.w===30&&x.h>200&&(Math.abs(x.x-(br.x-30))<2||Math.abs(x.x-(br.x+270))<2)});return W.solids.filter(function(x){return x.t==='gate'&&x.req==='ab:pound'}).length===0&&walls.length>=2});
+ t('معرّفات الصناديق فريدة (لا صندوقان بنفس المعرّف)',function(){var ids=H.world().chests.map(function(c){return c.id});return ids.length===new Set(ids).size});
  var d=document.createElement('p');d.textContent='انتهت الاختبارات. أي ✘ أعلاه مشكلة حقيقية قبل النشر.';document.body.appendChild(d);
 },2500)});
 </script></body></html>
