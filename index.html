@@ -77,4 +77,4 @@ h3{color:#e0a7b0}.summary{background:#1a1228}.pb{background:#2a2140}.pb i{backgr
 <script src="game2.js"></script>
 
 
-<script>if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})</script></body></html>
+<script>if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('sw.js').then(function(r){r.update();var fresh=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(fresh)return;fresh=true;try{if(sessionStorage.getItem('hr_sw_reloaded'))return;sessionStorage.setItem('hr_sw_reloaded','1')}catch(e){}location.reload()})}).catch(function(){})})</script></body></html>

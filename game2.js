@@ -3322,6 +3322,9 @@ drawSolid=function(p){prevDrawSolid(p);if((p.t=='solid'||p.t=='oneway')&&p.w>=30
 Bus.on('death',function(){deadT=70});
 window.HRT={get:function(){return{state:state,ui:UI.cur,cur:cur,slot:slot,err:errLog,perf:PERF}},sv:function(){return SV},p:function(){return P},boss:function(){return boss},ens:function(){return ens},world:function(){return W_},step:step,render:render,
  ui:function(n,a){UI.open(n,a)},close:function(){UI.close()},inp:inp,kb:function(){return kb}};
+/* تنبيه ملء الشاشة على iOS: داخل سفاري يبقى شريط المتصفح ظاهراً، والتثبيت كتطبيق هو الحل */
+setTimeout(function(){try{var ios=/iPhone|iPad|iPod/.test(navigator.userAgent),standalone=window.navigator.standalone===true||matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches;
+ if(ios&&!standalone&&!Store.get('hr_fs_hint')){Store.set('hr_fs_hint','1');toast('📱 للعب بملء الشاشة كاملة: زر المشاركة ⤴ ثم «إضافة إلى الشاشة الرئيسية» وافتح اللعبة من الأيقونة','#9ad0ff')}}catch(e){}},2500);
 boot();var bt=document.getElementById('boot');if(bt)bt.remove();
 
 })();
