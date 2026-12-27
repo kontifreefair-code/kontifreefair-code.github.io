@@ -728,7 +728,8 @@ function genRegion(i,links){
  if(U_){S_(0,0,2250,40);S_(2550,0,2250,40)}else S_(0,0,4800,40);
  if(D_){S_(0,1340,2250,60);S_(2550,1340,2250,60)}else S_(0,1340,4800,60);
  /* الجدران الجانبية وأبواب الممرات */
- [[0,L_],[4770,R_]].forEach(function(w){var wx=w[0],ln=w[1];if(ln){S_(wx,40,30,660);S_(wx,960,30,380);if(ln.g){S_(wx,700,30,200,'gate',{req:ln.g,link:ln.id});W_.doors.push({x:ox+wx+15,y:oy+800,req:ln.g,to:ln.a==i?ln.b:ln.a,reg:i})}}else S_(wx,40,30,1300)});
+ /* الجدران الجانبية وبوابات الممرات أُزيلت بطلب اللاعب: العبور الجانبي مشياً. يبقى فقط حدّ خارجي غير مرئي يمنع الخروج من العالم */
+ [[0,L_],[4770,R_]].forEach(function(w){var wx=w[0];if((wx==0&&RPOS[i][0]==0)||(wx==4770&&RPOS[i][0]==2))S_(wx,40,30,1300,'solid',{invis:1})});
  /* الأرضية الرئيسية بفجوات */
  var pits=[],px=2620+r()*80;while(px<3300){var pw=64+r()*40+i*3;pits.push([px,pw]);px+=pw+230+r()*120}
  px=4480+r()*40;pits.push([px,70+i*4]);
@@ -1585,7 +1586,7 @@ function drawBG(r){var c=L[r],i,j,g=ctx.createLinearGradient(0,0,0,H);g.addColor
  off=cam*.7;first=Math.floor(off/230)-1;ctx.fillStyle=c.m;for(i=first;i<first+VW/230+3;i++){var R3=rng(r*53+i*11+7),h2=90+R3()*150,w2=22+R3()*26,x2=i*230+R3()*90-off;sil(c.k,x2,saveG+10,h2,w2);if(R3()<.5&&(c.k=='lamp'||c.k=='crystal')){glow(x2+w2*.15,saveG-h2*.8,50,c.c,.22);ctx.fillStyle=c.m}}
  var fg=ctx.createLinearGradient(0,saveG-120,0,saveG+90);fg.addColorStop(0,"rgba(0,0,0,0)");fg.addColorStop(1,c.b);ctx.fillStyle=fg;ctx.fillRect(0,saveG-120,VW,210);
  ctx.restore()}
-function drawSolid(p){var c=L[p.reg],j,i;if(p.t=='door'){if(p.arena.active){ctx.fillStyle=c.e;ctx.globalAlpha=.55+.2*Math.sin(fc*.2);ctx.fillRect(p.x+8,p.y,p.w-16,p.h);ctx.globalAlpha=1;glow(p.x+15,p.y+p.h/2,90,c.c,.5)}return}
+function drawSolid(p){if(p.invis)return;var c=L[p.reg],j,i;if(p.t=='door'){if(p.arena.active){ctx.fillStyle=c.e;ctx.globalAlpha=.55+.2*Math.sin(fc*.2);ctx.fillRect(p.x+8,p.y,p.w-16,p.h);ctx.globalAlpha=1;glow(p.x+15,p.y+p.h/2,90,c.c,.5)}return}
  if(p.t=='gate'){if(gateOpen(p.req)){ctx.fillStyle=c.e;ctx.globalAlpha=.2;ctx.fillRect(p.x,p.y,4,p.h);ctx.fillRect(p.x+p.w-4,p.y,4,p.h);ctx.globalAlpha=1;return}ctx.fillStyle='#0c1020';ctx.fillRect(p.x,p.y,p.w,p.h);ctx.strokeStyle=c.c;ctx.lineWidth=2;if(p.w>p.h){for(i=p.x+10;i<p.x+p.w;i+=22){ctx.beginPath();ctx.moveTo(i,p.y);ctx.lineTo(i,p.y+p.h);ctx.stroke()}}else for(i=p.y+12;i<p.y+p.h;i+=22){ctx.beginPath();ctx.moveTo(p.x,i);ctx.lineTo(p.x+p.w,i);ctx.stroke()}mask(p.x+p.w/2,p.y+p.h/2,11,true);glow(p.x+p.w/2,p.y+p.h/2,60,c.e,.4);return}
  if(p.t=='barrier'){ctx.globalAlpha=.55+.25*Math.sin(fc*.12);var g=ctx.createLinearGradient(p.x,0,p.x+p.w,0);g.addColorStop(0,'rgba(160,90,255,0)');g.addColorStop(.5,'#b47bff');g.addColorStop(1,'rgba(160,90,255,0)');ctx.fillStyle=g;ctx.fillRect(p.x-6,p.y,p.w+12,p.h);ctx.globalAlpha=1;return}
  if(p.t=='break'){if(SV.broken[p.id])return;ctx.fillStyle=patFor(p.reg);ctx.fillRect(p.x,p.y,p.w,p.h);ctx.strokeStyle='#ffe9a8';ctx.lineWidth=2;ctx.beginPath();for(i=p.x+12;i<p.x+p.w;i+=34){ctx.moveTo(i,p.y);ctx.lineTo(i+9,p.y+10);ctx.lineTo(i-2,p.y+18);ctx.lineTo(i+10,p.y+p.h)}ctx.stroke();return}
@@ -2100,7 +2101,7 @@ function mapDraw(){var g=MAP.cx;if(!g||UI.cur!='map')return;var z=MAP.z,i,j,r;g.
  function ic(t,x,y,c,s){g.font='bold '+(s||13)+'px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle=c;g.fillText(t,x*z,y*z)}
  for(r=0;r<NR;r++){var ox=rox(r),oy=roy(r);g.strokeStyle=SV.disc[r]?L[r].e:'#1c2438';g.lineWidth=MAP.sel===r?3:1;g.globalAlpha=MAP.sel===r?1:.45;g.strokeRect(ox*z+1,oy*z+1,RW*z-2,RH*z-2);g.globalAlpha=1;
   for(j=0;j<CY_;j++)for(i=0;i<CX_;i++)if(cellSeen(r,i,j))R(ox+i*CELL_W,oy+j*CELL_H,CELL_W+1/z,CELL_H+1/z,L[r].b)}
- var S_=W_.solids;for(i=0;i<S_.length;i++){var s=S_[i];if(!solidActive(s)||s.t=='door'||s.x0!==undefined)continue;var col=s.t=='gate'?'#ff6b6b':s.t=='barrier'?'#b47bff':s.climb?'#c5a6ff':s.t=='break'?'#ffe9a8':L[s.reg].e;
+ var S_=W_.solids;for(i=0;i<S_.length;i++){var s=S_[i];if(s.invis||!solidActive(s)||s.t=='door'||s.x0!==undefined)continue;var col=s.t=='gate'?'#ff6b6b':s.t=='barrier'?'#b47bff':s.climb?'#c5a6ff':s.t=='break'?'#ffe9a8':L[s.reg].e;
   var n=Math.max(1,Math.ceil(s.w/CELL_W));for(j=0;j<n;j++){var sx=s.x+j*s.w/n,sw=s.w/n;if(seenAt(sx+sw/2,clamp(s.y+2,0,3*RH-1))||s.t=='gate'&&seenAt(sx,s.y+s.h/2))R(sx,s.y,sw+1/z,s.h,col)}}
  function seen(x,y){return seenAt(x,y-20)}
  var big=z>.06;
@@ -2212,7 +2213,7 @@ function genFrame(i,links){var ox=rox(i),oy=roy(i),K={i:i,ox:ox,oy:oy,n:0};
  var S=K.S,Lk=linkOf(i,'L',links),R=linkOf(i,'R',links),U=linkOf(i,'U',links),D=linkOf(i,'D',links);
  if(U){S(0,0,2250,40);S(2550,0,2250,40)}else S(0,0,4800,40);
  if(D){S(0,1340,2250,60);S(2550,1340,2250,60)}else S(0,1340,4800,60);
- [[0,Lk],[4770,R]].forEach(function(w){var x=w[0],l=w[1];if(l){S(x,40,30,660);S(x,960,30,380);if(l.g){S(x,700,30,200,'gate',{req:l.g,link:l.id});W_.doors.push({x:ox+x+15,y:oy+800,req:l.g,to:l.a==i?l.b:l.a,reg:i})}}else S(x,40,30,1300)});
+ [[0,Lk],[4770,R]].forEach(function(w){var x=w[0];if((x==0&&RPOS[i][0]==0)||(x==4770&&RPOS[i][0]==2))S(x,40,30,1300,'solid',{invis:1})});
  if(D){if(D.g=='ab:pound'){/* أرضية متشققة تُحطَّم بالضربة الأرضية — بلا بوابة سفلية مستحيلة الفتح */}else{S(2250,900,300,14,'oneway',{lid:1});if(D.g)S(2250,1340,300,60,'gate',{req:D.g,link:D.id})}if(D.g)W_.doors.push({x:ox+2400,y:oy+880,req:D.g,to:D.a==i?D.b:D.a,reg:i,down:1})}
  if(U&&U.g)W_.doors.push({x:ox+2400,y:oy+880,req:U.g,to:U.a==i?U.b:U.a,reg:i,up:1});
  return K}
@@ -2790,7 +2791,7 @@ function inkLoops(r){var E={},i,j;function seen(i,j){return i>=0&&j>=0&&i<CX_&&j
 function inkPath(g,loops,r,jit,seed){var cw=CELL_W*IS,chh=CELL_H*IS;g.beginPath();loops.forEach(function(lp){var pts=[];for(var i=0;i<lp.length-1;i++){var a=lp[i],b=lp[i+1];for(var s=0;s<3;s++){var gx=a[0]+(b[0]-a[0])*s/3,gy=a[1]+(b[1]-a[1])*s/3,u=rnd(gx*3+r*17+seed,gy*5),v=rnd(gy*7+seed,gx*11+r);
     var x=gx*cw+(u-.5)*jit,y=gy*chh+(v-.5)*jit;pts.push([clamp(x,4,RW*IS-4),clamp(y,4,RH*IS-4)])}}
   var n=pts.length;g.moveTo((pts[n-1][0]+pts[0][0])/2,(pts[n-1][1]+pts[0][1])/2);for(i=0;i<n;i++){var p=pts[i],q=pts[(i+1)%n];g.quadraticCurveTo(p[0],p[1],(p[0]+q[0])/2,(p[1]+q[1])/2)}g.closePath()})}
-function inkRegion(r){var Z=INK.cache[r],now=performance.now();if(Z&&Z.w==W_&&now-Z.at<330)return Z.cv;var mine=W_.solids.filter(function(s){return s.reg==r&&s.x0===undefined&&s.t!='door'});var act=mine.map(function(s){return solidActive(s)?1:0}).join('');var sig=(SV.cells[r]||'')+act,C=INK.cache[r];if(C&&C.sig==sig&&C.w==W_){C.at=now;return C.cv}
+function inkRegion(r){var Z=INK.cache[r],now=performance.now();if(Z&&Z.w==W_&&now-Z.at<330)return Z.cv;var mine=W_.solids.filter(function(s){return s.reg==r&&!s.invis&&s.x0===undefined&&s.t!='door'});var act=mine.map(function(s){return solidActive(s)?1:0}).join('');var sig=(SV.cells[r]||'')+act,C=INK.cache[r];if(C&&C.sig==sig&&C.w==W_){C.at=now;return C.cv}
  var cv=C?C.cv:cnv(RW*IS,RH*IS),g=cv.getContext('2d');g.clearRect(0,0,cv.width,cv.height);INK.cache[r]={sig:sig,cv:cv,w:W_,at:now};var lp=inkLoops(r);if(!lp.length)return cv;var col=INKC[r];
  g.lineJoin=g.lineCap='round';inkPath(g,lp,r,30,0);g.shadowColor=col;g.shadowBlur=26;g.fillStyle=col;g.globalAlpha=.55;g.fill('evenodd');g.shadowBlur=0;g.globalAlpha=1;
  g.save();g.clip('evenodd');var i,x,y;for(i=0;i<420;i++){x=rnd(i,r)*cv.width;y=rnd(r+9,i)*cv.height;g.fillStyle=i%2?'rgba(255,255,255,.07)':'rgba(0,0,0,.14)';g.beginPath();g.arc(x,y,2+rnd(i,i+r)*13,0,6.3);g.fill()}
@@ -3120,6 +3121,7 @@ Bus.on('kill',function(e){if(SV&&e.t)SV.stats['k_'+e.t]=(SV.stats['k_'+e.t]||0)+
 /* ---------- أ) تصميم يدوي للمناطق 0-5 بنفس أنظمة المناطق 6-8 ---------- */
 var prevGen=genRegion;
 function regCommon(K,i,Dl){var S=K.S,ox=K.ox,oy=K.oy;
+ S(-30,900,60,60);S(4770,900,60,60);/* مدّ الأرضية فوق فجوة الحدود بعد إزالة الجدران الجانبية */
  S(30,900,970,60);S(1000,900,120,30,'break',{id:'cave'+i,secret:'cave'+i});
  if(Dl){S(1120,900,1130,60);if(Dl.g=='ab:pound')S(2250,900,300,30,'break',{id:'shaft'+i});S(2550,900,2220,60)}
  else S(1120,900,3650,60);
