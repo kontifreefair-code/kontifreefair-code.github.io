@@ -795,7 +795,7 @@ function genRegion(i,links){
   S_(1270,960,30,380,'door',{arena:oa})}
 }
 function genShaft(l){var a=RPOS[l.a][1]<RPOS[l.b][1]?l.a:l.b,b=a==l.a?l.b:l.a,ox=rox(a),top=roy(a)+FLOOR,bot=roy(b)+FLOOR;
- addSolid({x:ox+2220,y:top+60,w:30,h:bot-top-260,t:'solid',reg:a});addSolid({x:ox+2550,y:top+60,w:30,h:bot-top-260,t:'solid',reg:a});
+ /* جدران البئر الطويلة أُزيلت: البئر مفتوح ودرجاته تكفي للصعود والهبوط */
  var y=bot-95,n=0;while(y>top+60){addSolid({x:ox+(n%2?2410:2260),y:y,w:130,h:12,t:'oneway',reg:y>roy(b)?b:a,step:1});y-=95;n++}
  addSolid({x:ox+(n%2?2410:2260),y:top+75,w:130,h:12,t:'oneway',reg:a,step:1})}
 
@@ -2213,7 +2213,7 @@ function genFrame(i,links){var ox=rox(i),oy=roy(i),K={i:i,ox:ox,oy:oy,n:0};
  if(U){S(0,0,2250,40);S(2550,0,2250,40)}else S(0,0,4800,40);
  if(D){S(0,1340,2250,60);S(2550,1340,2250,60)}else S(0,1340,4800,60);
  [[0,Lk],[4770,R]].forEach(function(w){var x=w[0],l=w[1];if(l){S(x,40,30,660);S(x,960,30,380);if(l.g){S(x,700,30,200,'gate',{req:l.g,link:l.id});W_.doors.push({x:ox+x+15,y:oy+800,req:l.g,to:l.a==i?l.b:l.a,reg:i})}}else S(x,40,30,1300)});
- if(D){S(2250,900,300,14,'oneway',{lid:1});if(D.g){S(2250,1340,300,60,'gate',{req:D.g,link:D.id});W_.doors.push({x:ox+2400,y:oy+880,req:D.g,to:D.a==i?D.b:D.a,reg:i,down:1})}}
+ if(D){if(D.g=='ab:pound'){/* أرضية متشققة تُحطَّم بالضربة الأرضية — بلا بوابة سفلية مستحيلة الفتح */}else{S(2250,900,300,14,'oneway',{lid:1});if(D.g)S(2250,1340,300,60,'gate',{req:D.g,link:D.id})}if(D.g)W_.doors.push({x:ox+2400,y:oy+880,req:D.g,to:D.a==i?D.b:D.a,reg:i,down:1})}
  if(U&&U.g)W_.doors.push({x:ox+2400,y:oy+880,req:U.g,to:U.a==i?U.b:U.a,reg:i,up:1});
  return K}
 function mkArena(K,x,w,G,o){var a={boss:K.i,reg:K.i,x:K.ox+x,G:K.oy+G,w:w,active:false,trig:K.ox+(o.trig||x+100)};if(o.ymin)a.ymin=K.oy+o.ymin;if(o.flip)a.flip=1;a.sp={x:K.ox+o.sx,y:K.oy+o.sy};W_.arenas.push(a);return a}
@@ -3119,8 +3119,10 @@ Bus.on('kill',function(e){if(SV&&e.t)SV.stats['k_'+e.t]=(SV.stats['k_'+e.t]||0)+
 (function(){
 /* ---------- أ) تصميم يدوي للمناطق 0-5 بنفس أنظمة المناطق 6-8 ---------- */
 var prevGen=genRegion;
-function regCommon(K,i){var S=K.S,ox=K.ox,oy=K.oy;
- S(30,900,970,60);S(1000,900,120,30,'break',{id:'cave'+i,secret:'cave'+i});S(1120,900,3650,60);
+function regCommon(K,i,Dl){var S=K.S,ox=K.ox,oy=K.oy;
+ S(30,900,970,60);S(1000,900,120,30,'break',{id:'cave'+i,secret:'cave'+i});
+ if(Dl){S(1120,900,1130,60);if(Dl.g=='ab:pound')S(2250,900,300,30,'break',{id:'shaft'+i});S(2550,900,2220,60)}
+ else S(1120,900,3650,60);
  S(870,960,30,380);S(2130,960,30,380);
  [[1040,1250],[990,1160],[1060,1065],[1000,975]].forEach(function(p){S(p[0],p[1],110,12,'oneway')});
  W_.rocks.push({x:ox+30,y:oy+960,w:840,h:380},{x:ox+2160,y:oy+960,w:90,h:380},{x:ox+2550,y:oy+960,w:2220,h:380});
@@ -3138,7 +3140,7 @@ function regCommon(K,i){var S=K.S,ox=K.ox,oy=K.oy;
  K.coins(1150,850,4,40);K.coins(2700,850,4,40);K.coins(4550,850,3,40)}
 var FMT=[[ 'w','f','w','r','j','h','w','f','r','c'],['w','t','f','j','t','r','w','t','f','s'],['r','s','w','g','r','j','s','f','g','h'],['s','j','c','l','s','r','j','f','c','s'],['k','b','c','r','k','j','b','f','c','k'],['k','m','s','g','k','r','m','j','s','c']];
 function regSpawns(K,i){FMT[i].forEach(function(t,n){K.E(t,600+n*390,900)});K.E(FMT[i][3],1500,760);K.E(FMT[i][6],3100,760)}
-genRegion=function(i,links){if(i>=6)return prevGen(i,links);var K=genFrame(i,links),S=K.S,ox=K.ox,oy=K.oy;regCommon(K,i);
+genRegion=function(i,links){if(i>=6)return prevGen(i,links);var K=genFrame(i,links),S=K.S,ox=K.ox,oy=K.oy;regCommon(K,i,linkOf(i,'D',links));
  function mover(x,y,w,range,spd){var m={x:ox+x,y:oy+y,w:w,h:14,x0:ox+x,range:range,spd:spd,phase:i*1.7,reg:i,t:'oneway'};W_.movers.push(m);addSolid(m);return m}
  function crumb(x,y,w){DYN.push(S(x,y,w||90,14,'oneway',{kind:'crumb',c:0}))}
  function vent(x,h,ph){VENTS.push({x:ox+x,y:oy+900,w:56,h:h,per:320,on:170,ph:ph||0,reg:i})}
@@ -3317,6 +3319,14 @@ mTick=function(){var a=REALAU[cur],bo=!!(boss&&boss.active&&boss.hp>0);
 var prevDrawSolid=drawSolid;
 drawSolid=function(p){prevDrawSolid(p);if((p.t=='solid'||p.t=='oneway')&&p.w>=30&&onScreen(p.x,p.y-4,p.w,p.h+8)){var c=L[p.reg];ctx.save();ctx.globalAlpha=.55;ctx.fillStyle=c.c;ctx.fillRect(p.x,p.y,p.w,2);ctx.globalAlpha=.18;ctx.fillRect(p.x,p.y+2,p.w,3);ctx.restore()}};
 })();
+
+/* ===== إصلاح البئر: تنبيه الضربة الأرضية عند محاولتها دون قدرة أو على الأرض ===== */
+(function(){var cd=0,pvD=false;
+var bs=step;step=function(){bs();
+ if(state=='PLAY'&&!paused&&P&&SV&&inp.dash&&!pvD&&inp.y>.55){if(cd>0)cd--;
+  if(!hasAb('pound')){if(!cd){cd=300;toast('الهبوط يحتاج «الضربة الأرضية»: اهزم الفارس الزائف في المفترق أولاً','#ffe9a8')}}
+  else if(P.g){if(!cd){cd=300;toast('الضربة الأرضية: اقفز أولاً، ثم في الهواء اضغط أسفل + اندفاع فوق الأرضية المتشققة','#ffe9a8')}}}
+ pvD=!!inp.dash;if(cd>0)cd--}})();
 
 /* واجهة اختبار وتشخيص */
 Bus.on('death',function(){deadT=70});

@@ -18,6 +18,7 @@ document.getElementById('g').addEventListener('load',function(){setTimeout(funct
  t('تجوّل في المناطق التسع (120 خطوة لكل منطقة) دون أخطاء',function(){var P=H.p(),bs=H.world().benches;H.close();for(var r=0;r<9;r++){var b=bs.filter(function(x){return x.reg===r})[0];P.x=b.x;P.y=b.y-60;P.vx=0;P.vy=0;for(var i=0;i<120;i++)H.step()}return H.get().err.length===0});
  t('رسم إطار دون انهيار',function(){H.render();return true});
  t('فتح الإعدادات يعمل',function(){H.ui('settings');var ok=H.get().ui==='settings';H.close();return ok});
+ t('بئر البلّور: لا جدران بئر ولا بوابة pound مستحيلة وأرضية متشققة قابلة للتحطيم',function(){var W=H.world();return W.solids.filter(function(x){return x.t==='gate'&&x.req==='ab:pound'}).length===0&&W.solids.some(function(x){return x.id==='shaft2'})&&W.solids.filter(function(x){return x.w===30&&x.h>200&&Math.abs((x.x%4800)-2220)<2}).length===0});
  var d=document.createElement('p');d.textContent='انتهت الاختبارات. أي ✘ أعلاه مشكلة حقيقية قبل النشر.';document.body.appendChild(d);
 },2500)});
 </script></body></html>
