@@ -1,0 +1,23 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf8"><title>Hollow Runner — اختبارات آلية</title>
+<style>body{background:#04060c;color:#e2e8f0;font:14px sans-serif;padding:16px}iframe{width:844px;height:390px;border:1px solid #34477a}.ok{color:#8cffb0}.bad{color:#ff8a8a}li{margin:4px 0}</style></head><body>
+<h2>اختبارات Hollow Runner (مقاس اللعب 844×390)</h2><ul id="r"></ul>
+<iframe id="g" src="index.html"></iframe>
+<script>
+var R=document.getElementById('r');
+function t(name,fn){var li=document.createElement('li');try{var v=fn();li.textContent=(v?'✔ ':'✘ ')+name;li.className=v?'ok':'bad'}catch(e){li.textContent='✘ '+name+' — '+e.message;li.className='bad'}R.appendChild(li)}
+document.getElementById('g').addEventListener('load',function(){setTimeout(function(){
+ var f=document.getElementById('g'),w=f.contentWindow,H=w.HRT;
+ t('واجهة HRT موجودة',function(){return !!H});
+ t('لا أخطاء مسجلة عند الإقلاع',function(){return H.get().err.length===0});
+ t('الحالة الابتدائية هي القائمة',function(){return H.get().state==='MENU'});
+ t('بدء لعبة جديدة من الواجهة',function(){H.ui('slots','new');var b=[].slice.call(w.document.querySelectorAll('button')).filter(function(x){return x.textContent.indexOf('ابدأ')>=0})[0];if(!b)throw new Error('لا زر بدء');b.click();return !!H.sv()});
+ t('العالم مولّد: 9 مناطق (مقاعد)',function(){return H.world().benches.length>=9});
+ t('ساحات زعماء: 9 رئيسية + 3 سرية اختيارية',function(){var a=H.world().arenas;return a.length>=12&&a.filter(function(x){return x.opt}).length===3});
+ t('آليات المناطق: منصات متحركة ومنهارة وفتحات صاعدة',function(){return H.world().movers.length>=10&&H.world().solids.filter(function(x){return x.kind=='crumb'}).length>=3});
+ t('صناديق وأسرار مولّدة',function(){return H.world().chests.length>=20&&H.world().secrets.length>=9});
+ t('تجوّل في المناطق التسع (120 خطوة لكل منطقة) دون أخطاء',function(){var P=H.p(),bs=H.world().benches;H.close();for(var r=0;r<9;r++){var b=bs.filter(function(x){return x.reg===r})[0];P.x=b.x;P.y=b.y-60;P.vx=0;P.vy=0;for(var i=0;i<120;i++)H.step()}return H.get().err.length===0});
+ t('رسم إطار دون انهيار',function(){H.render();return true});
+ t('فتح الإعدادات يعمل',function(){H.ui('settings');var ok=H.get().ui==='settings';H.close();return ok});
+ var d=document.createElement('p');d.textContent='انتهت الاختبارات. أي ✘ أعلاه مشكلة حقيقية قبل النشر.';document.body.appendChild(d);
+},2500)});
+</script></body></html>

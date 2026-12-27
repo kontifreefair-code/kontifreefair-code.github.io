@@ -1868,7 +1868,7 @@ function drawMenuHero(x,y,s){ctx.save();ctx.translate(x,y);ctx.scale(s,s);var p=
 function cloakFan(x,y,d){var c=[];for(var i=0;i<7;i++){var w=Math.sin(fc*.07-i*.8)*i*.8;c.push({x:x-d*(i*3.6-w*.3),y:y+i*3.9+w*.5})}return c}
 
 /* ===== HUD + INPUT ===== */
-var ART={};(function(){for(var k in ARTS){var im=new Image();im.src=ARTS[k];ART[k]=im}})();
+var ART={};(function(){for(var k in ARTS)(function(key){var im=null;Object.defineProperty(ART,key,{enumerable:true,get:function(){if(!im){im=new Image();im.src=ARTS[key]}return im}}) })(k)})();
 var heartP=null;
 function bar(x,y,w,h,f,col,bg){ctx.fillStyle=bg||'rgba(255,255,255,.14)';ctx.beginPath();ctx.roundRect(x,y,w,h,h/2);ctx.fill();if(f>0){ctx.fillStyle=col;ctx.beginPath();ctx.roundRect(x,y,Math.max(h,w*Math.min(1,f)),h,h/2);ctx.fill()}}
 function wrapF(t,maxW,font){ctx.font=font;var words=String(t).split(' '),lines=[],c='';for(var i=0;i<words.length;i++){var test=c?c+' '+words[i]:words[i];if(ctx.measureText(test).width>maxW&&c){lines.push(c);c=words[i]}else c=test}if(c)lines.push(c);return lines}
@@ -3036,6 +3036,285 @@ SCREENS.settings=function(){var el=baseSet(),body=el.querySelector('.body');
   h('h3',null,'المساعدة وسهولة الوصول'),row('سرعة اللعبة','spd',[[.7,'70%'],[.85,'85%'],[1,'100%']]),row('نافذة صدّ أوسع','ap',on),row('حماية أطول بعد الإصابة','safe',on),row('علامة ! قبل هجوم العدو','mark',on),
   SV?h('div',{cls:'row'},B('إعادة التعليم',function(){SV.tut=0;writeSave('tut');toast('سيظهر التعليم عند العودة للعب','#8cffb0')},'sm')):null);
  body.insertBefore(box,body.firstChild);return el};
+})();
+
+/* ===== X80: حزمة التطوير الشاملة — موسيقى راقية لكل منطقة، آليات مناطق، زعماء مميزون، موسوعة وحوش ===== */
+(function(){
+/* --- ١) الموسيقى: إكمال سُلّم المنطقة السادسة (كان يرجع لموسيقى الأولى) وضبط الإيقاعات --- */
+MS[5]={r:73.42,s:[0,1,3,5,7,8,10],b:46}; /* المحراب الأخير: بطيء مهيب */
+MS[0].b=64;MS[1].b=78;MS[2].b=58;MS[3].b=70;MS[4].b=84;MS[6].b=62;MS[7].b=68;MS[8].b=48;
+REGT.forEach(function(t){t.v*=.8});BOST.forEach(function(t){t.v*=.85});
+/* حافلة موسيقى أنعم: مرشّح دافئ + صدى خفيف يعطي إحساس القاعات الحجرية دون أي ملفات خارجية */
+var baseMkDeck=mkDeck;
+mkDeck=function(key,m,bo,id,reg){var d=baseMkDeck(key,m,bo,id,reg);try{
+ var f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=bo?5200:3600;f.Q.value=.4;
+ var dl=AC.createDelay(1);dl.delayTime.value=bo?.21:.34;var fb=AC.createGain();fb.gain.value=.16;var wet=AC.createGain();wet.gain.value=.14;
+ d.g.disconnect();d.g.connect(f);f.connect(MG);f.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(wet);wet.connect(MG);}catch(e){}
+ return d};
+/* خفض حدة الصوت العام قليلاً: المضغّط موجود، ونخفف قناة المؤثرات */
+var baseApplyVol=applyVol;
+applyVol=function(){baseApplyVol();if(AC&&SG)SG.gain.setTargetAtTime(.45*SET.vs,AC.currentTime,.03)};
+/* --- ٢) موسيقى الضرب والمؤثرات: ناعمة، دافئة، غير مزعجة (تستبدل الأصوات الحادة فقط) --- */
+var prevSfx=sfx;
+sfx=function(n,a){if(!AC||muted||AC.state!='running'||SET.vs<=0)return;
+ switch(n){
+ case'slash':ns(.1,.16,'bandpass',900,2400,0,.8);tn(340,180,.07,'sine',.05);break;
+ case'hit':tn(150,48,.1,'sine',.2);ns(.05,.1,'lowpass',900,220);break;
+ case'kill':tn(280,64,.22,'sine',.22);tn(660,990,.12,'sine',.06,.04);break;
+ case'hurt':tn(240,70,.25,'sine',.26);ns(.16,.14,'lowpass',1100,180);break;
+ case'dash':ns(.16,.14,'bandpass',600,1800,0,.7);break;
+ case'land':ns(.06,.1,'lowpass',600,160);break;
+ case'beam':ns(.5,.22,'bandpass',2400,700,0,.7);tn(110,90,.5,'sine',.2);break;
+ case'bossdie':ns(1.2,.3,'lowpass',2400,70);tn(120,30,1.1,'sine',.35);arp([392,523,659,784],.13,'sine',.12,.5);break;
+ default:prevSfx(n,a)}};
+/* --- ٣) آليات خاصة بكل منطقة (تُضاف فوق التوليد الحالي دون تغيير أي معرّفات) --- */
+var GIM={0:'جسر متأرجح يعبر الفجوات — اركبه وانتظر توقيته',1:'نباتات نابضة تقذفك عالياً — قف فوقها',2:'منصات المصاعد تنزلق فوق بحيرات الدموع',3:'عربة منجم سريعة تعبر أعماق البلّور — احذر الأشواك',4:'أرضيات ساخنة قرب العرش — لا تقف طويلاً',5:'منصات الأجراس تظهر وتختفي على إيقاع بطيء',6:'مدّ الرماد يرفع منصات عائمة',7:'منصات المرايا تنعكس حركتها',8:'جاذبية خفيفة: قفزات أطول وسقوط أبطأ'};
+var baseGen=genRegion;
+genRegion=function(i,links){baseGen(i,links);var ox=rox(i),oy=roy(i);
+ function mover(x,y,w,range,spd){var m={x:ox+x,y:oy+y,w:w,h:14,x0:ox+x,range:range,spd:spd,phase:i*1.7,reg:i,t:'oneway',gim:1};W_.movers.push(m);addSolid(m);return m}
+ function pad(x){W_.pads.push({x:ox+x,y:oy+900,reg:i,gim:1})}
+ function spawn(x,y,t){W_.spawns.push({x:ox+x,y:oy+y,t:t,reg:i,id:i+'g'+x+'_'+t,gim:1,cave:y>1000})}
+ if(i==0){mover(2480,824,110,150,.012);spawn(2350,900,'w');spawn(2750,900,'f')}
+ if(i==1){pad(760);pad(2380);pad(3900);spawn(1500,900,'t');spawn(1650,900,'w');spawn(3200,900,'t')}
+ if(i==2){mover(1450,772,100,70,.008);mover(3350,700,100,90,.01);spawn(2000,900,'r');spawn(2150,900,'s');spawn(3600,900,'g')}
+ if(i==3){mover(2980,566,130,280,.028);W_.haz.push({x:ox+3150,y:oy+884,w:60,h:16,kind:'spike',reg:i});spawn(1700,900,'s');spawn(1850,900,'r')}
+ if(i==4){W_.haz.push({x:ox+1500,y:oy+884,w:70,h:16,kind:'spike',reg:i},{x:ox+2900,y:oy+884,w:70,h:16,kind:'spike',reg:i});spawn(2100,900,'k');spawn(2300,900,'r')}
+ if(i==5){mover(2650,700,90,40,.006);mover(3050,560,90,-40,.006);spawn(1900,900,'m');spawn(2050,900,'s')}
+ if(i==6){mover(2500,800,110,120,.014);spawn(1800,900,'hrp');spawn(2000,900,'div')}
+ if(i==7){mover(2600,760,100,-110,.012);spawn(1800,900,'mir');spawn(2000,900,'g')}
+ if(i==8){mover(2500,780,110,160,.01);spawn(1800,900,'eye');spawn(2050,900,'hal')}
+ for(var k=0;k<5;k++)W_.coins.push({id:i+'_gim'+k,x:ox+2520+k*36,y:oy+760-Math.sin(k/4*Math.PI)*36,reg:i})};
+Bus.on('region',function(e){if(e.isNew&&GIM[e.r])setTimeout(function(){try{toast('✦ '+L[e.r].n+': '+GIM[e.r],'#c6fffa')}catch(x){}},600)});
+/* جاذبية الفراغ في «ما وراء الصمت» + توقيع قتالي لكل زعيم في مرحلته الثانية فأعلى */
+var gimT=0;
+var baseStepX=step;
+step=function(){baseStepX();
+ if(state=='PLAY'&&!paused&&P&&SV){
+  if(cur==8&&!P.g&&P.vy>2)P.vy*=0.94; /* سقوط حالم */
+  if(boss&&boss.active&&boss.hp>0&&boss.phase>=1&&boss.arena){gimT++;
+   if(gimT>430){gimT=0;var G=boss.arena.G,cx=P.x+12;
+    if(boss.id==0)zoneZ({kind:'circle',x:cx,y:G-16,r:58,t:48,dur:10,dmg:1,color:'#ffd9a0',heavy:1});
+    else if(boss.id==1){for(var q=-1;q<2;q++)eProj(cx+q*70,G-320,0,1,{delay:40,fall:3.4,r:7,l:160,t:5,dmg:1,parry:1})}
+    else if(boss.id==2)zoneZ({kind:'beam',x:cx-20,y:G-330,w:40,h:330,t:52,dur:20,dmg:1,color:'#8fd8ff',heavy:1});
+    else if(boss.id==3)zoneZ({kind:'circle',x:cx,y:G-16,r:70,t:48,dur:10,dmg:1,color:'#f58bff',heavy:1});
+    else if(boss.id==4)zoneZ({kind:'beam',x:cx-22,y:G-340,w:44,h:340,t:46,dur:22,dmg:1,color:'#ffd23f',heavy:1});
+    else if(boss.id==5)zoneZ({kind:'circle',x:cx,y:G-16,r:64,t:54,dur:12,dmg:1,color:'#e8e8ff',heavy:1});
+    if(boss.id<=5)sfx('warn')}}}};
+/* --- ٤) طبقة عمق بصرية: تدرّج لوني خاص بكل منطقة فوق العالم (يحسّن فصل المقدمة) --- */
+var baseRenderX=render;
+render=function(){baseRenderX();
+ if(P&&SV&&(state=='PLAY'||state=='DEAD'||state=='VICTORY')&&!UI.cur){var c=L[cur];ctx.save();
+  var g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,c.c+'14');g.addColorStop(.55,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.28)');
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.restore()}};
+/* --- ٥) موسوعة الوحوش داخل السجلات: نقطة ضعف كل عدو بعد أول هزيمة له --- */
+try{Object.keys(EN).forEach(function(k){if(k=='dum')return;var en=EN[k],wk=(typeof WEAK!='undefined'&&WEAK[k])?WEAK[k][1]:'';
+ var entry={t:'وحش: '+en.n,art:null,b:'نقطة الضعف: '+(wk||'الضربات المتتالية والصدّ')+'. '+(en.fly?'كائن طائر — اضربه عند انقضاضه أو من منصة أعلى.':'كائن أرضي — راقب علامة «!» قبل هجومه وصدّ في اللحظة الأخيرة.')};
+ entry.u=(function(kk){return function(){try{return !!(SV&&SV.stats&&SV.stats['k_'+kk])}catch(e){return false}}})(k);
+ CXE.push(entry)})}catch(e){}
+Bus.on('kill',function(e){if(SV&&e.t)SV.stats['k_'+e.t]=(SV.stats['k_'+e.t]||0)+1});
+})();
+
+/* ===== X90: المرحلة 1 (مناطق 1-6 مصممة يدوياً) + المرحلة 6 (محرك صوت سينمائي جديد بالكامل) ===== */
+(function(){
+/* ---------- أ) تصميم يدوي للمناطق 0-5 بنفس أنظمة المناطق 6-8 ---------- */
+var prevGen=genRegion;
+function regCommon(K,i){var S=K.S,ox=K.ox,oy=K.oy;
+ S(30,900,970,60);S(1000,900,120,30,'break',{id:'cave'+i,secret:'cave'+i});S(1120,900,3650,60);
+ S(870,960,30,380);S(2130,960,30,380);
+ [[1040,1250],[990,1160],[1060,1065],[1000,975]].forEach(function(p){S(p[0],p[1],110,12,'oneway')});
+ W_.rocks.push({x:ox+30,y:oy+960,w:840,h:380},{x:ox+2160,y:oy+960,w:90,h:380},{x:ox+2550,y:oy+960,w:2220,h:380});
+ W_.secrets.push({id:'cave'+i,n:'الأعماق المخفية — '+L[i].n,reg:i,x:ox+900,y:oy+990,w:1230,h:350});
+ K.C(2060,1340,'c');W_.notes.push({id:'n'+i,x:ox+1930,y:oy+1340,text:NOTES[i],reg:i});K.E('w',1500,1340,1);K.E('j',1800,1340,1);
+ if(i==0||i==1||i==3){var ob=i==0?9:i==1?10:11,oa={boss:ob,reg:i,x:ox+1300,G:oy+1340,w:800,active:false,trig:ox+1500,opt:1,ymin:oy+1000};W_.arenas.push(oa);S(1270,960,30,380,'door',{arena:oa})}
+ S(1420,470,18,300,'solid',{climb:1});S(1350,455,170,12,'oneway');K.C(1490,455,'k',{hint:'claw'});
+ S(3190,520,220,14);S(3190,400,220,14);S(3396,414,14,106);S(3190,414,14,106,'barrier');K.C(3340,520,'a',{hint:'soul'});K.C(3300,400,'j');
+ S(2000,720,92,14,'oneway');W_.shards.push({x:ox+2046,y:oy+688,reg:i});
+ var a=mkArena(K,3600,840,900,{trig:3700,sx:3350,sy:900});S(3570,540,30,360,'door',{arena:a});S(4440,540,30,360);
+ S(3680,790,120,14,'oneway',{arena:1});S(3920,705,120,14,'oneway',{arena:1});S(4160,790,120,14,'oneway',{arena:1});
+ W_.statues.push({x:ox+3340,y:oy+900,boss:i,reg:i});
+ W_.benches.push({x:ox+360,y:oy+900,reg:i});K.npcs(900);W_.altars.push({x:ox+850,y:oy+900,reg:i,id:'alt'+i});
+ K.C(2700,900,'g');K.C(4660,900,'h');W_.pads.push({x:ox+4420,y:oy+900,reg:i});
+ K.coins(1150,850,4,40);K.coins(2700,850,4,40);K.coins(4550,850,3,40)}
+var FMT=[[ 'w','f','w','r','j','h','w','f','r','c'],['w','t','f','j','t','r','w','t','f','s'],['r','s','w','g','r','j','s','f','g','h'],['s','j','c','l','s','r','j','f','c','s'],['k','b','c','r','k','j','b','f','c','k'],['k','m','s','g','k','r','m','j','s','c']];
+function regSpawns(K,i){FMT[i].forEach(function(t,n){K.E(t,600+n*390,900)});K.E(FMT[i][3],1500,760);K.E(FMT[i][6],3100,760)}
+genRegion=function(i,links){if(i>=6)return prevGen(i,links);var K=genFrame(i,links),S=K.S,ox=K.ox,oy=K.oy;regCommon(K,i);
+ function mover(x,y,w,range,spd){var m={x:ox+x,y:oy+y,w:w,h:14,x0:ox+x,range:range,spd:spd,phase:i*1.7,reg:i,t:'oneway'};W_.movers.push(m);addSolid(m);return m}
+ function crumb(x,y,w){DYN.push(S(x,y,w||90,14,'oneway',{kind:'crumb',c:0}))}
+ function vent(x,h,ph){VENTS.push({x:ox+x,y:oy+900,w:56,h:h,per:320,on:170,ph:ph||0,reg:i})}
+ if(i==0){/* جسر ينهار فوق الأشواك + صدع مختصر للعودة */
+  K.H(2380,884,240,16,'spike');crumb(2400,852);crumb(2520,822);
+  RIFTS.push({x:ox+4560,y:oy+900,x2:ox+430,y2:oy+900,reg:0});
+  mover(600,790,100,60,.01);S(1750,780,120,14,'oneway');S(2250,700,110,14,'oneway')}
+ if(i==1){/* نوافير أبواغ تقذفك + كروم (منصات) متأرجحة */
+  vent(760,340);vent(2350,380,90);vent(3850,340,180);mover(1600,760,110,130,.016);mover(3050,680,110,-120,.014);
+  S(1200,800,110,14,'oneway');S(2650,790,110,14,'oneway')}
+ if(i==2){/* مصاعد وسلاسل فوق الماء */
+  mover(1450,782,100,80,.009);mover(2450,712,100,110,.011);mover(3350,640,100,70,.008);
+  vent(2050,300,40);S(1100,810,110,14,'oneway');S(2900,800,110,14,'oneway');K.H(1750,884,90,16,'spike')}
+ if(i==3){/* عربة منجم سريعة + بلّورات منهارة */
+  mover(2880,618,140,330,.03);crumb(1250,800);crumb(1400,730);vent(3600,360,60);
+  S(1750,790,110,14,'oneway');S(2250,690,110,14,'oneway');K.H(2050,884,90,16,'spike')}
+ if(i==4){/* أرضيات ساخنة وتيارات نارية تصعد بها إلى الظل */
+  K.H(1480,884,110,16,'spike');K.H(2820,884,110,16,'spike');vent(1850,430);vent(3150,430,120);
+  S(1650,760,120,14,'oneway');S(2950,760,120,14,'oneway');mover(2400,700,100,90,.012)}
+ if(i==5){/* أجراس تُظهر المنصات: اقرع الجرس فيظهر الطريق */
+  var plats=[S(2350,790,100,14,'oneway',{off:1,bellP:1}),S(2520,712,100,14,'oneway',{off:1,bellP:1}),S(2690,634,100,14,'oneway',{off:1,bellP:1})];
+  K.C(2820,634,'j');plats.forEach(function(p){p.loot=null});
+  K.act({x:2280,y:900,id:'bell5',l:'اقرع جرس الصمت',show:function(){return true},fn:function(){var on=plats[0].off;plats.forEach(function(p){p.off=on?0:1});sfx('legend');burst(ox+2280,oy+830,'#e8e8ff',40,6);toast(on?'ظهر طريق الأجراس':'اختفى طريق الأجراس','#e8e8ff')}});
+  crumb(1300,800);mover(1700,730,100,80,.01);vent(3500,320,80)}
+ regSpawns(K,i)};
+/* ---------- ب) محرك الصوت السينمائي: سلالم وترتيبات وتوزيع آلي لكل منطقة وزعيم ---------- */
+/* هوية أصلية: مقامات شرقية وترتيبات وترية/بيانو مولّدة بالكود — لا تشبه أي لعبة أخرى */
+var THM=[
+ {r:110.00,s:[0,3,5,7,10,12],pr:[0,-4,-2,-3],tp:64,w:'triangle',name:'المفترق'},
+ {r:98.00,s:[0,2,4,7,9,12],pr:[0,-2,-4,-3],tp:76,w:'sine',name:'الأخضر'},
+ {r:87.31,s:[0,2,3,7,8,12],pr:[0,-3,-4,-2],tp:56,w:'triangle',name:'الدموع'},
+ {r:146.83,s:[0,1,4,6,7,11,12],pr:[0,-4,-1,-3],tp:72,w:'sine',name:'البلور'},
+ {r:82.41,s:[0,1,3,5,7,8,12],pr:[0,-2,-5,-3],tp:88,w:'sawtooth',name:'الوهج'},
+ {r:73.42,s:[0,1,3,5,7,8,12],pr:[0,-4,-3,-5],tp:46,w:'sine',name:'المحراب'},
+ {r:110.00,s:[0,2,3,5,7,9,12],pr:[0,-3,-2,-4],tp:66,w:'triangle',name:'الرماد'},
+ {r:164.81,s:[0,2,4,6,7,9,12],pr:[0,-2,-4,-1],tp:70,w:'sine',name:'المرايا'},
+ {r:65.41,s:[0,1,3,6,7,8,12],pr:[0,-5,-3,-4],tp:48,w:'sine',name:'الصمت'}];
+function tf(th,deg){var n=th.s.length,o=Math.floor(deg/n),k=((deg%n)+n)%n;return th.r*Math.pow(2,(th.s[k]+12*o)/12)}
+var AU={bus:null,key:'',nx:0,st:0,bar:0};
+function auBus(vol){var g=AC.createGain();g.gain.value=0;g.gain.linearRampToValueAtTime(vol,AC.currentTime+1.4);
+ var f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=3400;g.connect(f);
+ var dl=AC.createDelay(1);dl.delayTime.value=.29;var fb=AC.createGain();fb.gain.value=.18;var wet=AC.createGain();wet.gain.value=.16;
+ f.connect(MG);f.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(wet);wet.connect(MG);return g}
+function auNote(fr,len,type,vol,dl){if(!AU.bus)return;tn(fr,fr,len,type,vol,dl,AU.bus)}
+function auPad(th,root,sd){[0,2,4].forEach(function(d){var fr=tf(th,root+d);auNote(fr,sd*15,'triangle',.028,0);auNote(fr*1.003,sd*15,'sine',.02,sd*.4)})}
+function auStep(th,sd,bo){var st=AU.st,q=st%16,bar=(st/16)|0,prog=th.pr,root=prog[bar%prog.length]+7;
+ if(q==0)auPad(th,root,sd);
+ if(q==8)auNote(tf(th,root-7),sd*6,'sine',.09,0); /* باس عميق كالتشيلو */
+ if(!bo){var mot=REGT[cur]&&REGT[cur].mot||REGT[0].mot,m=mot[q];
+  if(m>-9&&bar%4!=3){auNote(tf(th,m+root),sd*3.4,th.w,.075,0);auNote(tf(th,m+root)*2,sd*2,'sine',.018,sd*.8)}
+  if(q%8==4)ns(sd*1.4,.012,'highpass',6000,8000,0,1,AU.bus); /* هزّة هوائية خفيفة */
+ }else{var B=BOST[boss.id]||BOST[0];
+  if(B.k.charAt(q)=='x')tn(130,40,.22,'sine',.5,0,AU.bus);
+  if(B.b.charAt(q)=='x')auNote(tf(th,root-7),sd*.85,'triangle',.1,0);
+  var bm=B.m[q];if(bm>-9){auNote(tf(th,bm+root),sd*1.6,B.w=='sawtooth'?'sawtooth':'triangle',B.w=='sawtooth'?.028:.07,0);if(boss.phase>=2&&q%4==2)auNote(tf(th,bm+root+2),sd,'sine',.05,0)}
+  if(q%4==2)ns(.04,.02,'highpass',7000,9000,0,1,AU.bus)}
+ AU.st++}
+mTick=function(){if(!AC||AC.state!='running')return;var on=(state=='PLAY'||state=='STORY'||state=='VICTORY')&&!paused&&!muted&&SET.vm>0;
+ if(!on){if(AU.bus){AU.bus.gain.setTargetAtTime(0,AC.currentTime,.3);AU.bus=null;AU.key=''}return}
+ var bo=!!(boss&&boss.active&&boss.hp>0),key=bo?'b'+boss.id:'r'+cur,th=THM[cur]||THM[0];
+ if(key!=AU.key){if(AU.bus)AU.bus.gain.setTargetAtTime(0,AC.currentTime,.4);AU.bus=auBus(.5*SET.vm);AU.key=key;AU.st=0;AU.nx=AC.currentTime+.1}
+ var sd=60/(bo?th.tp*1.45:th.tp)/2;if(AU.nx<AC.currentTime-.3)AU.nx=AC.currentTime+.05;
+ while(AU.nx<AC.currentTime+.32){auStep(th,sd,bo);AU.nx+=sd}};
+/* أصوات قتال سينمائية: طبقات (هواء + معدن + جسم) بحجم مدروس وغير حاد */
+var prevSfx2=sfx;
+sfx=function(n,a){if(!AC||muted||AC.state!='running'||SET.vs<=0)return;
+ switch(n){
+ case'slash':case's_swift':ns(.13,.2,'bandpass',1100,3200,0,.9);tn(520,220,.06,'sine',.04);break;
+ case's_heavy':case's_anchor':ns(.24,.3,'lowpass',1000,160);tn(120,42,.24,'sine',.4);break;
+ case'hit':tn(160,46,.11,'sine',.28);ns(.06,.14,'lowpass',1000,240);tn(900,700,.03,'sine',.03);break;
+ case'kill':tn(300,58,.26,'sine',.3);ns(.2,.16,'lowpass',1600,200);tn(740,1180,.14,'sine',.06,.05);break;
+ case'hurt':tn(220,60,.3,'sine',.32);ns(.18,.16,'lowpass',900,160);break;
+ case'parry':case'perfect':tn(1568,1568,.35,'sine',.14);tn(2093,2093,.22,'sine',.07,.01);ns(.05,.06,'highpass',5000,8000);break;
+ case'dash':ns(.2,.16,'bandpass',700,2400,0,.8);break;
+ case'jump':tn(300,540,.11,'sine',.1);break;
+ case'djump':tn(440,880,.13,'sine',.09);ns(.1,.05,'highpass',3000,6000);break;
+ case'cast':ns(.3,.2,'bandpass',600,2600,0,.9);tn(240,980,.24,'sine',.08);break;
+ case'bossstart':tn(58,30,1.4,'sine',.6);tn(87,44,1.2,'triangle',.25,.1);ns(1.1,.2,'lowpass',900,90);break;
+ case'bossdie':tn(130,26,1.5,'sine',.5);ns(1.4,.3,'lowpass',2200,60);arp([330,415,494,659,830],.14,'sine',.1,.55);break;
+ default:prevSfx2(n,a)}};
+/* ---------- ج) معالم بعيدة خاصة بكل منطقة (طبقة عمق أمام الخلفية) ---------- */
+var prevRender=render;
+render=function(){prevRender();
+ if(P&&SV&&state=='PLAY'&&!UI.cur&&L[cur]){var c=L[cur],bx=((900-cam*.12)%(W+520)+W+520)%(W+520)-260;
+  ctx.save();ctx.globalAlpha=.4;ctx.fillStyle=c.b;sil(c.k,bx,H*.86,190,54);ctx.globalAlpha=.25;sil(c.k,bx+300,H*.9,120,34);ctx.restore()}};
+})();
+
+/* ===== X100: المراحل 2-7 — زعماء مميزون، منافس، الأعماق ومسار اليوم، عباءات وتصوير، ترجمة، تباين بصري ===== */
+(function(){
+/* ---------- المرحلة 3: هجومان خاصان لكل زعيم من 1-6 + نقطة ضعف بعدها ---------- */
+function sigWeak(b){b.weak=55;floatText(b.x+b.w/2,b.y-16,'◎ نقطة ضعف!','#8cffb0',15)}
+MOVES.slam2=function(b,a){if(b.t==1){tele(b,'#ff4d4d',30);b.d=P.x<b.x?-1:1}if(b.t<30){b.vx=0;return}if(b.t==30){b.vy=-12;b.vx=clamp((P.x-b.x)/40,-6.5,6.5);b.g=0;return}gravityB(b);if(b.g&&!b.landed){b.landed=b.t;shake=16;bwave(b.x+b.w/2,a.G,5.4);[-90,0,90].forEach(function(o){zoneZ({kind:'espike',x:inArenaX(a,b.x+b.w/2+o,20)-14,y:a.G-52,w:28,h:52,t:36,dur:20,dmg:1,color:'#ffd9a0'})});sfx('wave')}if(b.landed)sigWeak(b);return b.landed&&b.t>b.landed+40};
+MOVES.rush3=function(b,a,d){var k=((b.t-1)/44)|0,ph=(b.t-1)%44;if(k>=3){b.vx=0;sigWeak(b);return b.t>140}if(ph==0){b.d=d;tele(b,'#ff4d4d',22);b.vx=0}if(ph>22&&ph<40)b.vx=b.d*(7.4+b.phase*.7);else if(ph>=40)b.vx=0;if(b.def.fly)b.y+=(a.G-b.h-b.y)*.12;return false};
+MOVES.vineSnare=function(b,a){hover(b,190);if(b.t==1)tele(b,'#5cf29a',30);if(b.t==30||b.t==62){zoneZ({kind:'circle',x:P.x+12,y:a.G-16,r:62,t:42,dur:10,dmg:1,color:'#5cf29a',heavy:1});sfx('warn')}if(b.t==48){sfx('shot');for(var q=-1;q<2;q++)bshot(b,aimA(b)+q*.22,4.2)}if(b.t==95)sigWeak(b);return b.t>110};
+MOVES.spearRain=function(b,a){hover(b,230,.06);b.vx=(clamp(P.x-20,a.x+60,a.x+a.w-90)-b.x)*.04;if(b.t==1||b.t==50){sfx('warn');var cnt=b.phase==2?8:6;for(var q=0;q<cnt;q++){var x=inArenaX(a,P.x+12+(q-(cnt-1)/2)*54,20);zoneZ({kind:'mark',x:x-10,y:a.G-6,w:20,h:6,t:34,dur:1,dmg:0,color:'#5cf29a'});eProj(x,a.G-330,0,0,{delay:34,fall:4.6,r:8,l:200,t:5,parry:0,dmg:1})}}if(b.t==100)sigWeak(b);return b.t>118};
+MOVES.soulChains=function(b,a){hover(b,180);if(b.t==1)tele(b,'#8fd8ff',28);[30,58,86].forEach(function(tt,q){if(b.t==tt){zoneZ({kind:'beam',x:inArenaX(a,P.x+12,20)-20,y:a.G-330,w:40,h:330,t:40,dur:20,dmg:1,color:'#8fd8ff',heavy:1});sfx('warn')}});if(b.t==120)sigWeak(b);return b.t>132};
+MOVES.ghostWall=function(b,a){hover(b,200);if(b.t==1)tele(b,'#8fd8ff',30);if(b.t==34){sfx('shot');for(var k=0;k<7;k++)bshot(b,-.5+k*.32,3.1,{homing:.05,r:9,l:260})}if(b.t==80)sigWeak(b);return b.t>96};
+MOVES.crystalPrison=function(b,a){hover(b,170);if(b.t==1){tele(b,'#f58bff',32);[-110,0,110].forEach(function(o){zoneZ({kind:'espike',x:inArenaX(a,P.x+12+o,20)-14,y:a.G-56,w:28,h:56,t:42,dur:26,dmg:1,color:'#f58bff'})});sfx('warn')}if(b.t==60){sfx('shot');bshot(b,aimA(b),4.4);bshot(b,aimA(b)+.3,4)}if(b.t==95)sigWeak(b);return b.t>110};
+MOVES.shardStorm=function(b,a){hover(b,190,.06);if(b.t==1)tele(b,'#f58bff',26);if(b.t>26&&b.t<86&&b.t%5==0){var an=b.t*.16;bshot(b,an,3.2,{parry:0,r:7});bshot(b,an+3.14,3.2,{parry:0,r:7})}if(b.t==92)sigWeak(b);return b.t>104};
+MOVES.sunFlare=function(b,a){hover(b,190,.06);if(b.t==1){tele(b,'#ffd23f',36);sfx('warn');zoneZ({kind:'circle',x:a.x+a.w/2,y:a.G-16,r:120,t:52,dur:14,dmg:2,color:'#ffd23f',heavy:1});[a.x+70,a.x+a.w-70].forEach(function(x){zoneZ({kind:'beam',x:x-22,y:a.G-340,w:44,h:340,t:52,dur:20,dmg:1,color:'#ffd23f',heavy:1})})}if(b.t==80)sigWeak(b);return b.t>94};
+MOVES.heatWaves=function(b,a){hover(b,170);if(b.t==24||b.t==52){bwave(b.x+b.w/2,a.G,5.6);zoneZ({kind:'circle',x:P.x+12,y:a.G-16,r:56,t:40,dur:10,dmg:1,color:'#ff9b62',heavy:1})}if(b.t==84)sigWeak(b);return b.t>96};
+MOVES.bellToll=function(b,a){if(b.t==1){sfx('warn');toast('🔔 الجرس يقرع... الدوائر قادمة','#e8e8ff')}if(b.def.fly)hover(b,200);[26,64,102].forEach(function(tt){if(b.t==tt)zoneZ({kind:'circle',x:P.x+12,y:P.y+22,r:72,t:40,dur:10,dmg:2,color:'#e8e8ff',heavy:1})});if(b.t==140)sigWeak(b);return b.t>152};
+MOVES.crownFall=function(b,a){if(b.def.fly)hover(b,210);b.vx=(clamp(P.x-20,a.x+60,a.x+a.w-90)-b.x)*.04;if(b.t==1||b.t==46){sfx('warn');for(var q=0;q<7;q++){var x=inArenaX(a,P.x+12+(q-3)*58,20);zoneZ({kind:'mark',x:x-10,y:a.G-6,w:20,h:6,t:36,dur:1,dmg:0,color:'#e8e8ff'});eProj(x,a.G-330,0,0,{delay:36,fall:4.4,r:8,l:200,t:5,parry:0,dmg:1})}}if(b.t==102)sigWeak(b);return b.t>116};
+var SIGA=['slam2','vineSnare','soulChains','crystalPrison','sunFlare','bellToll'],SIGB=['rush3','spearRain','ghostWall','shardStorm','heatWaves','crownFall'];
+for(var bi=0;bi<6;bi++){BOSS[bi].ph[1].push(SIGA[bi]);BOSS[bi].ph[2].push(SIGA[bi],SIGB[bi])}
+/* ---------- المرحلة 4: المنافس «ظلٌّ أحمر» — ظهورات وقرار أخير ---------- */
+var prevGen2=genRegion;
+genRegion=function(i,links){prevGen2(i,links);if(i!=0&&i!=2&&i!=5)return;var n=i==0?0:i==2?1:2,stage=SV?0:0;
+ ACT_.push({x:rox(i)+640,y:roy(i)+900,reg:i,id:'rival'+n,l:'تحدّث إلى الظل الأحمر',show:(function(nn){return function(){return !(SV&&SV.flags['rival'+nn])&&!(SV&&SV.flags.rivalDone)}})(n),
+ fn:(function(nn){return function(){setFlag('rival'+nn);SV.flags.rivalN=(SV.flags.rivalN||0)+1;
+  if(nn<2){toast(['الظل الأحمر: «أنا سبقتك إلى كل باب... وكلها كانت مقفلة بوجهي.»','الظل الأحمر: «تقاتل ببطء. الصمت لا ينتظر أحداً — ولا أنا.»'][nn],'#ff8fa3');sfx('talk');gainXP(80)}
+  else UI.confirm('الظل الأحمر','«سئمت السباق وحيداً. إمّا أن نسير معاً... أو يتقدّم واحدٌ منا فقط.»',function(){},'placeholder');
+  if(nn==2){UI.confirm('قرار الظل الأحمر','تحالف: يفتح لك طريقاً ويرافق ظلّه ضرباتك. مواجهة: قاتل ظلّ الفارس بنفسك الآن.',function(){setFlag('rivalAlly');setFlag('rivalDone');giveItem('x_feather');toast('تحالف الظل الأحمر: حصلت على ريشة العثة ورفقة ظلّه','#8cffb0');writeSave('rival')});
+   setTimeout(function(){},0)}
+  writeSave('rival')}})(n)})};
+Bus.on('boss',function(e){if(SV&&SV.flags.rivalAlly&&!SV.flags.rivalPaid){SV.flags.rivalPaid=1;SV.essence+=3;toast('ظلّ حليفك جمع 3 أرواح من القتال','#ff8fa3')}});
+/* ---------- المرحلة 5: الأعماق + مسار اليوم ---------- */
+var DEPTH=null;
+function depthRegion(seed,n){var r=rng(seed+n*131);return (r()*9)|0}
+function startDepths(daily){if(!SV||!P)return;var seed=daily?(+new Date().toISOString().slice(0,10).replace(/-/g,'')):((Math.random()*89999+10000)|0);
+ DEPTH={n:0,daily:!!daily,seed:seed,ess:0};toast(daily?'مسار اليوم — بذرة '+seed:'الأعماق — بذرة '+seed,'#c5a6ff');nextDepth()}
+function nextDepth(){var reg=depthRegion(DEPTH.seed,DEPTH.n),a=W_.altars.filter(function(o){return o.reg==reg})[0]||W_.altars[0];
+ teleport(a.x,a.y);cur=a.reg;enterRegion(a.reg,true);state='PLAY';UI.close();DEPTH.room=DEPTH.n+1;toast('غرفة الأعماق '+(DEPTH.n+1)+' — '+L[a.reg].n,'#c5a6ff');setTimeout(function(){try{startTrial(a)}catch(e){}},400)}
+SCREENS.depthPick=function(){return panel('اختر قوة الغرفة التالية',[
+ h('div',{cls:'summary'},'أكملت '+(DEPTH?DEPTH.n:0)+' غرف · جوهر متراكم: '+(DEPTH?DEPTH.ess:0)),
+ h('div',{cls:'grid g3'},
+  B('❤ شفاء كامل',function(){P.hp=P.mh;nextDepth()},'card'),
+  B('✦ جوهر وعملات',function(){SV.essence+=2;DEPTH.ess+=2;gainCoins(60);nextDepth()},'card'),
+  B('⚡ قصوى جاهزة',function(){P.ult=100;toast('الضربة القصوى جاهزة','#ff8fa3');nextDepth()},'card')),
+ h('div',{cls:'row center'},B('إنهاء الجولة',function(){endDepths()},'danger'))])};
+function endDepths(){if(!DEPTH)return;var n=DEPTH.n,ess=DEPTH.ess+n;SV.essence+=n;if(n>(SV.flags.depthBest||0))SV.flags.depthBest=n;
+ if(DEPTH.daily){SV.flags['daily_'+DEPTH.seed]=n;UI.open('dailyCard')}else{toast('انتهت جولة الأعماق: '+n+' غرف · +'+ess+' جوهر','#c5a6ff');UI.close()}DEPTH=null;writeSave('depths')}
+Bus.on('challengeDone',function(){if(DEPTH){DEPTH.n++;if(DEPTH.n>=6)endDepths();else UI.open('depthPick')}});
+Bus.on('death',function(){if(DEPTH){toast('سقطت في الأعماق بعد '+DEPTH.n+' غرف — الجوهر المتراكم لك','#c5a6ff');endDepths()}});
+SCREENS.dailyCard=function(){var n=SV.flags.depthBest||0,txt='🏰 Hollow Runner — مسار اليوم\nغرف مكتملة اليوم: '+(DEPTH?DEPTH.n:(SV.flags['daily_'+(+new Date().toISOString().slice(0,10).replace(/-/g,''))]||0))+'\nأفضل عمق: '+n+' غرف\n'+new Date().toLocaleDateString('ar');
+ return panel('بطاقة نتيجة مسار اليوم',[h('textarea',{rows:5,readonly:1},txt),h('div',{cls:'row center'},B('نسخ البطاقة',function(){try{navigator.clipboard.writeText(txt);toast('نُسخت البطاقة','#8cffb0')}catch(e){toast('انسخ النص يدوياً','#ffe9a8')}},'pri'),B('إغلاق',function(){UI.close()},''))])};
+var prevLevels=SCREENS.levels;
+SCREENS.levels=function(){var el=prevLevels(),b=el.querySelector('.body')||el;
+ b.insertBefore(h('div',{cls:'card'},h('b',null,'🕳 الأعماق ومسار اليوم'),h('div',{cls:'dim'},'غرف تحدٍّ متسلسلة ببذرة — قوة من ثلاث بعد كل غرفة، والموت ينهي الجولة بمكافآت دائمة. أفضل عمق: '+(SV.flags.depthBest||0)),
+  h('div',{cls:'row'},B('ابدأ الأعماق',function(){UI.close();startDepths(false)},'sm pri'),B('مسار اليوم',function(){UI.close();startDepths(true)},'sm'))),b.firstChild);return el};
+/* ---------- المرحلة 5ب: ألوان العباءة ووضع التصوير ---------- */
+if(SET.cloak===undefined)SET.cloak=0;if(SET.photo===undefined)SET.photo=0;if(SET.lang===undefined)SET.lang='ar';
+var CLOAKS=[['القرمزية','#8e1f31','#3a0a16'],['زرقاء الليل','#1d3f8e','#0a1638'],['خضراء الغابة','#1d7a4a','#08381f'],['ذهبية الوهج','#a8741a','#4a2f05'],['بنفسجية الصمت','#5b2ea6','#1d0a3d']];
+function cloakOK(i){if(i<3)return true;try{return Object.keys(HRX.ach||{}).length>=(i==3?8:14)}catch(e){return false}}
+function applyCloak(){var c=CLOAKS[SET.cloak||0];PAL_HERO.c1=c[1];PAL_HERO.c2=c[2]}
+var prevSettings=SCREENS.settings;
+SCREENS.settings=function(){var el=prevSettings(),body=el.querySelector('.body');
+ var box=h('div',null,h('h3',null,'المظهر واللغة'),
+  h('div',{cls:'set'},h('span',null,'لون العباءة'),h('div',{cls:'row'},CLOAKS.map(function(c,i){return B(c[0],function(){if(cloakOK(i)){SET.cloak=i;saveSet();applyCloak();UI.render()}else toast('تُفتح بالإنجازات ('+(i==3?8:14)+')','#ffe9a8')},'sm'+(SET.cloak==i?' sel':''))}))),
+  h('div',{cls:'set'},h('span',null,'اللغة Language'),h('div',{cls:'row'},B('العربية',function(){SET.lang='ar';saveSet();UI.render()},'sm'+(SET.lang=='ar'?' sel':'')),B('English',function(){SET.lang='en';saveSet();UI.render()},'sm'+(SET.lang=='en'?' sel':'')))),
+  h('div',{cls:'row'},B('📸 وضع التصوير (إخفاء الواجهة)',function(){SET.photo=1;saveSet();UI.close();toast('وضع التصوير: أي لمسة تُظهر الواجهة','#c6fffa')},'sm')));
+ body.insertBefore(box,body.firstChild);return el};
+var prevHUD=drawHUD;drawHUD=function(){if(SET.photo)return;prevHUD()};
+var prevCtl=drawControls;drawControls=function(){if(SET.photo)return;prevCtl()};
+addEventListener('pointerdown',function(){if(SET.photo&&state=='PLAY'){SET.photo=0;saveSet()}},true);
+applyCloak();
+/* ---------- المرحلة 6ب: تطبيق الإنجليزية على القوائم ---------- */
+var prevUIRender=UI.render;
+UI.render=function(){prevUIRender();applyCloak();
+ if(SET.lang=='en'&&window.HR_LANG){var map=HR_LANG.en.map;uiEl.dir='ltr';
+  var tw=document.createTreeWalker(uiEl,NodeFilter.SHOW_TEXT);var nodes=[];while(tw.nextNode())nodes.push(tw.currentNode);
+  nodes.forEach(function(nd){var t=nd.nodeValue,tt=t.trim();if(map[tt])nd.nodeValue=t.replace(tt,map[tt])});
+  var h1=uiEl.querySelector('.menu h1');if(h1)h1.style.letterSpacing='2px'}
+ else uiEl.dir='rtl'};
+/* ---------- المرحلة 6ج: ملفات موسيقى حقيقية اختيارية (إن وُجدت في audio/music/ تحل محل المولّدة) ---------- */
+var REALAU={};
+function tryRealAudio(){for(var i=0;i<9;i++)(function(i){var a=new Audio();a.loop=true;a.preload='auto';a.volume=.5;
+ a.addEventListener('canplaythrough',function(){REALAU[i]=a});
+ a.src='audio/music/region'+i+'.ogg';})(i)}
+addEventListener('pointerdown',function h(){removeEventListener('pointerdown',h);try{tryRealAudio()}catch(e){}},{once:false});
+var prevMTick=mTick;
+mTick=function(){var a=REALAU[cur],bo=!!(boss&&boss.active&&boss.hp>0);
+ if(a&&!bo&&(state=='PLAY')&&!paused&&!muted&&SET.vm>0){if(a.paused)a.play().catch(function(){});if(AU.bus){AU.bus.gain.setTargetAtTime(0,AC?AC.currentTime:0,.3)}return}
+ if(a&&!a.paused)a.pause();prevMTick()};
+/* ---------- المرحلة 2: تباين المنصات — خط علوي مضيء يفصلها عن الخلفية ---------- */
+var prevDrawSolid=drawSolid;
+drawSolid=function(p){prevDrawSolid(p);if((p.t=='solid'||p.t=='oneway')&&p.w>=30&&onScreen(p.x,p.y-4,p.w,p.h+8)){var c=L[p.reg];ctx.save();ctx.globalAlpha=.55;ctx.fillStyle=c.c;ctx.fillRect(p.x,p.y,p.w,2);ctx.globalAlpha=.18;ctx.fillRect(p.x,p.y+2,p.w,3);ctx.restore()}};
 })();
 
 /* واجهة اختبار وتشخيص */
