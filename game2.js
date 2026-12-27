@@ -1530,7 +1530,7 @@ Bus.on('hurt',function(){if(boss)boss.nodmg=0});
 var autoT=0;
 function update(){
  if(state=='VICTORY'){fc++;updateFxOnly();if(--victoryT<=0){var br=bossResult,i=br.id;endArena();state='PLAY';
-   if(br.first&&i<9&&STORY[i]){showStory(ART['ch'+i],STORY[i].n+' — ما بعد الزعيم',STORY[i].ep,function(){if(i==8)showEnding();else UI.open('reward')})}else UI.open('reward')}return}
+   if(br.first&&i<9&&STORY[i]){showStory(({2:ART.plague,4:ART.gcit,5:ART.mask,6:ART.ghar,7:ART.gsky})[i]||ART['ch'+i],STORY[i].n+' — ما بعد الزعيم',STORY[i].ep,function(){if(i==8)showEnding();else UI.open('reward')})}else UI.open('reward')}return}
  if(state!='PLAY')return;
  if(slowT>0){slowT--;if(slowT%2)return}
  fc++;playClock++;SV.playtime++;if(hs>0){hs--;return}
@@ -1964,9 +1964,9 @@ UI.back=function(){if(UI.cur=='menu'||UI.cur=='story'||UI.cur=='dead')return;if(
 function panel(title,body,o){o=o||{};return h('div',{cls:'panel '+(o.cls||'')},h('div',{cls:'head'},o.noBack?null:B('‹ رجوع',UI.back,'sm back'),h('h2',null,title),h('div',{cls:'hr'},o.right||null)),o.tabs||null,h('div',{cls:'body'},body))}
 function tabs(list,cur_,fn){return h('div',{cls:'tabs'},list.map(function(t){return B(t[1],function(){fn(t[0])},'sm'+(t[0]==cur_?' sel':''))}))}
 function pbar(p,col){return h('div',{cls:'pb'},h('i',{style:'width:'+clamp(p,0,100)+'%;'+(col?'background:'+col:'')}))}
-UI.confirm=function(title,text,yes){UI.open('confirm',{t:title,x:text,y:yes})};
+UI.confirm=function(title,text,yes,no){UI.open('confirm',{t:title,x:text,y:yes,n:no})};
 UI.note=function(text){UI.open('note',text)};
-SCREENS.confirm=function(a){return h('div',{cls:'panel small'},h('div',{cls:'body'},h('h2',null,a.t),h('p',null,a.x),h('div',{cls:'row center'},B('نعم',function(){UI.cur='x';UI.back();a.y()},'pri'),B('لا',UI.back))))};
+SCREENS.confirm=function(a){return h('div',{cls:'panel small'},h('div',{cls:'body'},h('h2',null,a.t),h('p',null,a.x),h('div',{cls:'row center'},B('نعم',function(){UI.cur='x';UI.back();a.y()},'pri'),B('لا',function(){UI.cur='x';UI.back();if(a.n)a.n()}))))};
 SCREENS.note=function(t){return h('div',{cls:'panel small'},h('div',{cls:'body'},h('h2',null,'رسالة قديمة'),h('p',{cls:'letter'},t),h('p',{cls:'dim'},'قُرئت '+Object.keys(SV.notes).length+' من 9 رسائل'),B('إغلاق',UI.back,'pri')))};
 /* ---------- القائمة الرئيسية والخانات ---------- */
 function lastSlot(){var l=+Store.get('hr3_last')||0;var o=readSlot(l);if(o&&!o._corrupt&&!o._newer)return l;for(var i=0;i<NSLOTS;i++){o=readSlot(i);if(o&&!o._corrupt&&!o._newer)return i}return-1}
@@ -1974,7 +1974,7 @@ function loadSlot(i){var o=readSlot(i);if(!o){toast('الخانة فارغة','#
  var bak=o._bak;delete o._bak;SV=o;slot=i;P=null;loadWorldFromSave();Store.set('hr3_last',i);if(bak)toast('استُعيدت النسخة الاحتياطية للخانة','#ffd23f');return true}
 function play(){state='PLAY';UI.close();aUnlock()}
 function newGame(i){SV=blankSave();slot=i;P=null;UP=SV.UP;loadWorldFromSave();SV.seen.pro=1;SV.seen.ch0=1;SV.disc[0]=1;writeSave('new');
- showStory(ART.pro,'المملكة المجوّفة',PRO,function(){showStory(ART.ch0,'1 — '+STORY[0].n,STORY[0].ch,function(){state='PLAY';sfx('start');toast(touchUsed?'تحدّث مع الحكيمة قرب المقعد: زر «تفاعل»':'تحدّث مع الحكيمة قرب المقعد: المفتاح E','#c6fffa')})})}
+ showStory(ART.pro,'المملكة المجوّفة',PRO,function(){showStory(ART.vessels,'الأوعية السبعة',["حين بدأ النور يأكل نفسه، ركع سبعةُ فرسانٍ تحت الوهج وأقسموا أن يحملوا المملكة على سيوفهم. سمّوهم «الأوعية» — كلٌّ منهم وعاءٌ لذكرى المدينة التي أحبّها.","ستةٌ منهم صاروا أسماءً على القبور... والسابع استيقظ في مفترق الطرق المنسي، قناعُه فارغ، ولا يعرف أنه كان واحداً منهم."],function(){showStory(ART.ch0,'1 — '+STORY[0].n,STORY[0].ch,function(){state='PLAY';sfx('start');toast(touchUsed?'تحدّث مع الحكيمة قرب المقعد: زر «تفاعل»':'تحدّث مع الحكيمة قرب المقعد: المفتاح E','#c6fffa')})})})}
 function quitToMenu(){writeSave('menu');state='MENU';paused=false;endArena();trial=null;UI.stack.length=0;UI.cur=null;UI.open('menu')}
 SCREENS.menu=function(){var has=!!SV;return h('div',{cls:'menu'},h('h1',null,'HOLLOW RUNNER'),h('div',{cls:'sub'},'المملكة المجوّفة'),
  has?h('div',{cls:'dim'},'الخانة '+(slot+1)+' · مستوى '+SV.pl.level+' · '+L[SV.pl.region].n+(SV.ng?' · NG+'+SV.ng:'')):null,
@@ -2705,7 +2705,7 @@ var baseTravel=travelTo;travelTo=function(r){RUSH.on=0;return baseTravel(r)};var
 /* ---------- العودة قرب قاعة الزعيم الصحيحة ---------- */
 var baseRespawn=respawn;respawn=function(){var d=deathAt,a=d&&d.boss!=null&&!d.opt?arenaOf(d.boss):null;baseRespawn();P.ult=P.ult||0;if(a&&a.sp){P.x=a.sp.x-12;P.y=a.sp.y-P.h-1;P.safeX=P.x;P.safeY=P.y;P.vs=null;cam=clamp(P.x-VW*.45,0,3*RW-VW);camY=P.y-280;writeSave('respawn')}deathAt=null};
 /* ---------- النهايات الثلاث: قرار اللاعب ---------- */
-var PORT=[];(function(){for(var i=0;i<12;i++)if(ART['boss'+i])PORT.push(i);var al={boss4:'ch4',boss5:'ch5',gcit:'ch2',ghar:'ch6',gsky:'ch4',mask:'pro',vessels:'ch0',plague:'ch4',endt:'ch8'};for(var k in al)if(!ART[k])ART[k]=ART[al[k]]})();
+var PORT=[];(function(){for(var i=0;i<12;i++)if(ART['boss'+i])PORT.push(i);var al={boss4:'ch4',boss5:'ch5',gcit:'ch2',ghar:'ch6',gsky:'ch4',mask:'pro',vessels:'ch0',plague:'ch4',endt:'ch8',endn:'vessels'};for(var k in al)if(!ART[k])ART[k]=ART[al[k]]})();
 /* مشاهد النهاية تُرسم بمحرك اللعبة نفسه: بطلك بسلاحك ودرعك */
 function endScene(k){var c=document.createElement('canvas'),old=ctx,i,a,x,y;c.width=1280;c.height=640;ctx=c.getContext('2d');try{
  var im=ART[k=='name'?'ch8':'bg8'];ctx.fillStyle='#04030a';ctx.fillRect(0,0,1280,640);if(im&&im.naturalWidth){var s=Math.max(1280/im.naturalWidth,640/im.naturalHeight);ctx.drawImage(im,(1280-im.naturalWidth*s)/2,(640-im.naturalHeight*s)/2,im.naturalWidth*s,im.naturalHeight*s)}ctx.fillStyle=k=='name'?'rgba(20,10,30,.35)':'rgba(4,2,12,.5)';ctx.fillRect(0,0,1280,640);
@@ -3161,7 +3161,7 @@ genRegion=function(i,links){if(i>=6)return prevGen(i,links);var K=genFrame(i,lin
   S(1650,760,120,14,'oneway');S(2950,760,120,14,'oneway');mover(2400,700,100,90,.012)}
  if(i==5){/* أجراس تُظهر المنصات: اقرع الجرس فيظهر الطريق */
   var plats=[S(2350,790,100,14,'oneway',{off:1,bellP:1}),S(2520,712,100,14,'oneway',{off:1,bellP:1}),S(2690,634,100,14,'oneway',{off:1,bellP:1})];
-  K.C(2820,634,'j');plats.forEach(function(p){p.loot=null});
+  K.C(2820,634,'bj');
   K.act({x:2280,y:900,id:'bell5',l:'اقرع جرس الصمت',show:function(){return true},fn:function(){var on=plats[0].off;plats.forEach(function(p){p.off=on?0:1});sfx('legend');burst(ox+2280,oy+830,'#e8e8ff',40,6);toast(on?'ظهر طريق الأجراس':'اختفى طريق الأجراس','#e8e8ff')}});
   crumb(1300,800);mover(1700,730,100,80,.01);vent(3500,320,80)}
  regSpawns(K,i)};
@@ -3251,9 +3251,9 @@ genRegion=function(i,links){prevGen2(i,links);if(i!=0&&i!=2&&i!=5)return;var n=i
  ACT_.push({x:rox(i)+640,y:roy(i)+900,reg:i,id:'rival'+n,l:'تحدّث إلى الظل الأحمر',show:(function(nn){return function(){return !(SV&&SV.flags['rival'+nn])&&!(SV&&SV.flags.rivalDone)}})(n),
  fn:(function(nn){return function(){setFlag('rival'+nn);SV.flags.rivalN=(SV.flags.rivalN||0)+1;
   if(nn<2){toast(['الظل الأحمر: «أنا سبقتك إلى كل باب... وكلها كانت مقفلة بوجهي.»','الظل الأحمر: «تقاتل ببطء. الصمت لا ينتظر أحداً — ولا أنا.»'][nn],'#ff8fa3');sfx('talk');gainXP(80)}
-  else UI.confirm('الظل الأحمر','«سئمت السباق وحيداً. إمّا أن نسير معاً... أو يتقدّم واحدٌ منا فقط.»',function(){},'placeholder');
-  if(nn==2){UI.confirm('قرار الظل الأحمر','تحالف: يفتح لك طريقاً ويرافق ظلّه ضرباتك. مواجهة: قاتل ظلّ الفارس بنفسك الآن.',function(){setFlag('rivalAlly');setFlag('rivalDone');giveItem('x_feather');toast('تحالف الظل الأحمر: حصلت على ريشة العثة ورفقة ظلّه','#8cffb0');writeSave('rival')});
-   setTimeout(function(){},0)}
+  else UI.confirm('قرار الظل الأحمر','«سئمتُ السباق وحيداً. إمّا أن نسير معاً... أو يتقدّم واحدٌ منا فقط.» — نعم: تحالف، يرافق ظلُّه ضرباتك وتأخذ ريشة العثة. لا: مواجهة، قاتل ظلّ الفارس بنفسك الآن.',
+   function(){setFlag('rivalAlly');setFlag('rivalDone');giveItem('x_feather');toast('تحالف الظل الأحمر: حصلت على ريشة العثة ورفقة ظلّه','#8cffb0');writeSave('rival')},
+   function(){setFlag('rivalDone');writeSave('rival');var a=arenaOf(9);if(a){teleport(a.x+110,a.G);cur=a.reg;enterRegion(a.reg,true);state='PLAY';startBoss(9,true);toast('الظل الأحمر: «إذن... ليتقدّم الأجدر.»','#ff8fa3')}});
   writeSave('rival')}})(n)})};
 Bus.on('boss',function(e){if(SV&&SV.flags.rivalAlly&&!SV.flags.rivalPaid){SV.flags.rivalPaid=1;SV.essence+=3;toast('ظلّ حليفك جمع 3 أرواح من القتال','#ff8fa3')}});
 /* ---------- المرحلة 5: الأعماق + مسار اليوم ---------- */
