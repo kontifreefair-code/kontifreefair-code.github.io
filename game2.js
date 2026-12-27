@@ -6,8 +6,9 @@ var QLV=0,qh=[720,480,320];
 var fc=0,cur=0,state='MENU',paused=false,cam=0,camY=0,shake=0,hs=0,zp=0,lt=0,fl=0,slowT=0;
 var P=null,plats=[],boss=null,muted=false;
 (function(){try{var D=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,'shadowBlur');if(!D)return;Object.defineProperty(ctx,'shadowBlur',{configurable:true,get:function(){return D.get.call(ctx)},set:function(v){D.set.call(ctx,QLV>0?0:v)}})}catch(e){}})();
-function rs(){var d=Math.min(devicePixelRatio||1,3,Math.max(.5,qh[QLV]/innerHeight));W=innerWidth;H=innerHeight;cv.width=W*d|0;cv.height=H*d|0;ctx.setTransform(d,0,0,d,0,0);S=H/460;VW=W/S}
-addEventListener('resize',rs);addEventListener('orientationchange',function(){setTimeout(rs,200)});rs();
+function rs(){var vv=window.visualViewport,iw=vv?vv.width:innerWidth,ih=vv?vv.height:innerHeight;var d=Math.min(devicePixelRatio||1,3,Math.max(.5,qh[QLV]/ih));W=iw;H=ih;cv.width=Math.round(W*d);cv.height=Math.round(H*d);cv.style.width=W+'px';cv.style.height=H+'px';ctx.setTransform(d,0,0,d,0,0);S=H/460;VW=W/S}
+addEventListener('resize',rs);addEventListener('orientationchange',function(){setTimeout(rs,200);setTimeout(rs,600)});
+if(window.visualViewport){visualViewport.addEventListener('resize',rs);visualViewport.addEventListener('scroll',rs)}rs();
 /* ناقل أحداث داخلي: المنطق يعلن، والعرض/المهام/الإنجازات تستمع */
 var Bus={m:{},on:function(n,f){(this.m[n]=this.m[n]||[]).push(f)},emit:function(n,d){var a=this.m[n];if(a)for(var i=0;i<a.length;i++){try{a[i](d||{})}catch(e){reportError2(e,'event:'+n)}}}};
 function rng(s){return function(){s|=0;s=s+0x6D2B79F5|0;var t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
