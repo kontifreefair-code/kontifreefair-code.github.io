@@ -687,7 +687,7 @@ function hkey(i,j){return i*1000+j}
 function addSolid(s){W_.solids.push(s);var x0=s.x/HC_|0,x1=(s.x+s.w)/HC_|0,y0=s.y/HC_|0,y1=(s.y+s.h)/HC_|0;for(var i=x0;i<=x1;i++)for(var j=y0;j<=y1;j++){var k=hkey(i,j);(HASH[k]=HASH[k]||[]).push(s)}return s}
 var qStamp=0;
 function query(x,y,w,h){var out=[],x0=x/HC_|0,x1=(x+w)/HC_|0,y0=y/HC_|0,y1=(y+h)/HC_|0;qStamp++;for(var i=x0;i<=x1;i++)for(var j=y0;j<=y1;j++){var a=HASH[hkey(i,j)];if(!a)continue;for(var n=0;n<a.length;n++){var s=a[n];if(s._q!==qStamp){s._q=qStamp;out.push(s)}}}return out}
-function gateOpen(g){if(!g)return true;if(!SV)return false;var p=g.split(':');if(p[0]=='boss')return!!(SV.bosses[p[1]]&&SV.bosses[p[1]].dead);if(p[0]=='ab')return false;return!!SV.flags[g]}
+function gateOpen(g){if(!g)return true;if(!SV)return false;var p=g.split(':');if(p[0]=='boss')return!!(SV.bosses[p[1]]&&SV.bosses[p[1]].dead);if(p[0]=='ab')return hasAb(p[1]);return!!SV.flags[g]}
 function hasAb(a){for(var i=0;i<NR;i++)if(BOSS[i].ab==a&&SV.bosses[i]&&SV.bosses[i].dead)return true;return false}
 function solidActive(s,opts){switch(s.t){case'gate':return!gateOpen(s.req);case'break':return!SV.broken[s.id];case'barrier':return!(opts&&opts.soul);case'door':return!!(s.arena.active);default:return true}}
 /* تصادم موحّد لكل الكائنات */
@@ -795,7 +795,7 @@ function genRegion(i,links){
   S_(1270,960,30,380,'door',{arena:oa})}
 }
 function genShaft(l){var a=RPOS[l.a][1]<RPOS[l.b][1]?l.a:l.b,b=a==l.a?l.b:l.a,ox=rox(a),top=roy(a)+FLOOR,bot=roy(b)+FLOOR;
- /* جدران البئر الطويلة أُزيلت: البئر مفتوح ودرجاته تكفي للصعود والهبوط */
+ addSolid({x:ox+2220,y:top+60,w:30,h:bot-top-260,t:'solid',reg:a});addSolid({x:ox+2550,y:top+60,w:30,h:bot-top-260,t:'solid',reg:a});
  var y=bot-95,n=0;while(y>top+60){addSolid({x:ox+(n%2?2410:2260),y:y,w:130,h:12,t:'oneway',reg:y>roy(b)?b:a,step:1});y-=95;n++}
  addSolid({x:ox+(n%2?2410:2260),y:top+75,w:130,h:12,t:'oneway',reg:a,step:1})}
 
